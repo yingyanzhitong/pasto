@@ -1693,4 +1693,9 @@ try
         }, new JsonSerializerOptions { WriteIndented = true }));
     }
 }
-finally { if (Directory.Exists(directory)) Directory.Delete(directory, recursive: true); }
+finally
+{
+    // Explicit test connections can leave pooled file handles open on Windows.
+    SqliteConnection.ClearAllPools();
+    if (Directory.Exists(directory)) Directory.Delete(directory, recursive: true);
+}
