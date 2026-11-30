@@ -1,0 +1,922 @@
+<Window x:Class="Pasto.Windows.SettingsWindow" x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Pasto.Windows"
+        Title="Pasto 设置" Width="648" Height="625" MinWidth="490" MinHeight="400"
+        WindowStartupLocation="CenterScreen" ResizeMode="CanResizeWithGrip"
+        FontFamily="Segoe UI, Microsoft YaHei UI" FontSize="13" Foreground="{DynamicResource SettingsText}" Background="{DynamicResource SettingsWindowBackground}"
+        UseLayoutRounding="True" PreviewKeyDown="HandleKey" PreviewKeyUp="HandleKeyUp">
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="SettingsLightColors.xaml"/>
+            </ResourceDictionary.MergedDictionaries>
+        <Style x:Key="Card" TargetType="Border">
+            <Setter Property="Background" Value="{DynamicResource SettingsCardBackground}"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Padding" Value="10"/>
+            <Setter Property="Margin" Value="0,0,0,22"/>
+        </Style>
+        <Style x:Key="PrivacyCard" TargetType="local:ClippedBorder" BasedOn="{StaticResource Card}">
+            <Setter Property="UseContinuousCorners" Value="True"/>
+        </Style>
+        <Style x:Key="Section" TargetType="TextBlock">
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="10,0,0,8"/>
+        </Style>
+        <Style x:Key="Divider" TargetType="Border">
+            <Setter Property="Height" Value="1"/>
+            <Setter Property="Background" Value="{DynamicResource SettingsLine}"/>
+        </Style>
+        <Style x:Key="Switch" TargetType="CheckBox">
+            <Setter Property="Foreground" Value="{DynamicResource SettingsText}"/>
+            <Setter Property="MinHeight" Value="30"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <DockPanel Background="Transparent" LastChildFill="True">
+                            <Border x:Name="Track" DockPanel.Dock="Right" Margin="8,0,0,0"
+                                    Width="26" Height="15" CornerRadius="7.5" VerticalAlignment="Center" Background="{DynamicResource SettingsTrack}">
+                                <Border x:Name="Thumb" Width="13" Height="13" CornerRadius="6.5" Margin="1,0"
+                                        HorizontalAlignment="Left" VerticalAlignment="Center" Background="White"/>
+                            </Border>
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Track" Property="Background" Value="{DynamicResource Accent}"/>
+                                <Setter TargetName="Thumb" Property="HorizontalAlignment" Value="Right"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Track" Property="Opacity" Value=".8"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Track" Property="Opacity" Value=".5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="SidebarRow" TargetType="ListBoxItem">
+            <Setter Property="Foreground" Value="{DynamicResource SettingsText}"/>
+            <Setter Property="Margin" Value="0,0,0,3"/>
+            <Setter Property="Padding" Value="10,0"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="Row" MinHeight="32" CornerRadius="8" Background="Transparent" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Row" Property="Background" Value="{DynamicResource SettingsRowHover}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Row" Property="Background" Value="{DynamicResource Accent}"/>
+                                <Setter Property="Foreground" Value="White"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="Action" TargetType="Button">
+            <Setter Property="Foreground" Value="{DynamicResource SettingsText}"/>
+            <Setter Property="Padding" Value="12,4"/>
+            <Setter Property="MinHeight" Value="26"/>
+            <Setter Property="Background" Value="{DynamicResource SettingsAction}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Surface" Background="{TemplateBinding Background}" CornerRadius="6" Padding="{TemplateBinding Padding}"
+                                BorderThickness="1" BorderBrush="Transparent">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Surface" Property="Opacity" Value=".8"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Surface" Property="Opacity" Value=".65"/>
+                            </Trigger>
+                            <Trigger Property="IsDefaulted" Value="True">
+                                <Setter TargetName="Surface" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Surface" Property="Opacity" Value=".5"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="IconAction" TargetType="Button" BasedOn="{StaticResource Action}">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Width" Value="22"/>
+            <Setter Property="MinHeight" Value="22"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="FontSize" Value="16"/>
+        </Style>
+        <Style x:Key="RecorderKeyboardFocus" TargetType="Control">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Control">
+                        <local:ContinuousOutline CornerRadius="6" BorderThickness="1"
+                                                 BorderBrush="{DynamicResource Accent}" IsHitTestVisible="False"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="Recorder" TargetType="Button" BasedOn="{StaticResource Action}">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="FocusVisualStyle" Value="{StaticResource RecorderKeyboardFocus}"/>
+            <Setter Property="Padding" Value="24,1"/>
+            <Setter Property="MinHeight" Value="23"/>
+            <Setter Property="ContentTemplate">
+                <Setter.Value>
+                    <DataTemplate>
+                        <Viewbox StretchDirection="DownOnly">
+                            <TextBlock Text="{Binding}" TextWrapping="NoWrap"/>
+                        </Viewbox>
+                    </DataTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <local:ShortcutRecorderWidthConverter x:Key="ShortcutRecorderWidth"/>
+        <Style x:Key="RecorderFrame" TargetType="ContentControl">
+            <Setter Property="Grid.Column" Value="1"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="MinWidth" Value="120"/>
+            <Setter Property="MaxWidth" Value="{Binding ActualWidth, RelativeSource={RelativeSource AncestorType=Grid},
+                Converter={StaticResource ShortcutRecorderWidth}}"/>
+            <Setter Property="Height" Value="24"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ContentControl">
+                        <Grid>
+                            <local:ClippedBorder x:Name="RecorderSurface" Background="{DynamicResource SettingsInput}"
+                                                 CornerRadius="6" UseContinuousCorners="True">
+                                <ContentPresenter/>
+                            </local:ClippedBorder>
+                            <local:ContinuousOutline x:Name="RecorderOutline" CornerRadius="6" BorderThickness="1"
+                                                     BorderBrush="{DynamicResource SettingsInputBorder}" IsHitTestVisible="False"/>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <ControlTemplate x:Key="SettingsOptionRow" TargetType="ContentControl">
+            <Border x:Name="Option" Padding="{TemplateBinding Padding}" CornerRadius="4"
+                    Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                    BorderThickness="{TemplateBinding BorderThickness}">
+                <ContentPresenter VerticalAlignment="Center" HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"/>
+            </Border>
+            <ControlTemplate.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter TargetName="Option" Property="Background" Value="{DynamicResource SettingsRowHover}"/>
+                </Trigger>
+                <Trigger Property="Selector.IsSelected" Value="True">
+                    <Setter TargetName="Option" Property="Background" Value="{DynamicResource Accent}"/>
+                    <Setter Property="Foreground" Value="White"/>
+                </Trigger>
+            </ControlTemplate.Triggers>
+        </ControlTemplate>
+        <Style x:Key="ModifierSelector" TargetType="ComboBox">
+            <Setter Property="Foreground" Value="{DynamicResource SettingsText}"/>
+            <Setter Property="Height" Value="25"/>
+            <Setter Property="Width" Value="88"/>
+            <Setter Property="ItemContainerStyle">
+                <Setter.Value>
+                    <Style TargetType="ComboBoxItem">
+                        <Setter Property="Foreground" Value="{DynamicResource SettingsText}"/>
+                        <Setter Property="Padding" Value="6,3"/>
+                        <Setter Property="Background" Value="Transparent"/>
+                        <Setter Property="BorderThickness" Value="0"/>
+                        <Setter Property="Template" Value="{StaticResource SettingsOptionRow}"/>
+                        <Style.Triggers>
+                            <Trigger Property="IsHighlighted" Value="True">
+                                <Setter Property="Background" Value="{DynamicResource SettingsRowHover}"/>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </Setter.Value>
+            </Setter>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ComboBox">
+                        <Grid>
+                            <ToggleButton Focusable="False" Foreground="{DynamicResource SettingsText}" Width="88" ClickMode="Press"
+                                          IsChecked="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+                                <ToggleButton.Template>
+                                    <ControlTemplate TargetType="ToggleButton">
+                                        <Border x:Name="HitArea" Background="Transparent" Padding="5,0" CornerRadius="5">
+                                            <ContentPresenter VerticalAlignment="Center"/>
+                                        </Border>
+                                        <ControlTemplate.Triggers>
+                                            <Trigger Property="IsMouseOver" Value="True">
+                                                <Setter TargetName="HitArea" Property="Background" Value="{DynamicResource SettingsButtonHover}"/>
+                                            </Trigger>
+                                        </ControlTemplate.Triggers>
+                                    </ControlTemplate>
+                                </ToggleButton.Template>
+                                <DockPanel>
+                                    <Path DockPanel.Dock="Right" Data="M 0,4 L 3,1 L 6,4 M 0,7 L 3,10 L 6,7"
+                                          Stroke="{DynamicResource SettingsChevron}" StrokeThickness="1.2" VerticalAlignment="Center" Margin="6,0,0,0"/>
+                                    <TextBlock Text="{Binding SelectedItem.Label, RelativeSource={RelativeSource TemplatedParent}}"
+                                               HorizontalAlignment="Right"/>
+                                </DockPanel>
+                            </ToggleButton>
+                            <Popup x:Name="PART_Popup" Placement="Bottom" AllowsTransparency="True"
+                                   IsOpen="{Binding IsDropDownOpen, RelativeSource={RelativeSource TemplatedParent}, Mode=TwoWay}">
+                                <Border x:Name="ModifierPopupSurface" Background="{DynamicResource SettingsPopupBackground}" BorderBrush="{DynamicResource SettingsPopupBorder}" BorderThickness="1" CornerRadius="6"
+                                        MinWidth="88" Padding="3">
+                                    <ScrollViewer MaxHeight="180" CanContentScroll="True">
+                                        <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
+                                    </ScrollViewer>
+                                </Border>
+                            </Popup>
+                        </Grid>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="SettingsCheckBox" TargetType="CheckBox">
+            <Setter Property="Foreground" Value="{DynamicResource SettingsText}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="CheckBox">
+                        <DockPanel Background="Transparent">
+                            <Border x:Name="Box" DockPanel.Dock="Left" Width="13" Height="13" Margin="0,0,5,0"
+                                    BorderBrush="{DynamicResource SettingsInputBorder}" BorderThickness="1"
+                                    Background="{DynamicResource SettingsInput}" CornerRadius="3" VerticalAlignment="Center">
+                                <Path x:Name="Tick" Stroke="White" StrokeThickness="1.4" Data="M 1,5 L 4,8 9,2"
+                                      HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
+                            </Border>
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </DockPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Box" Property="Background" Value="{DynamicResource Accent}"/>
+                                <Setter TargetName="Box" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                                <Setter TargetName="Tick" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Box" Property="Opacity" Value=".8"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="PasteRadio" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="{DynamicResource SettingsText}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <DockPanel Background="Transparent">
+                            <Grid DockPanel.Dock="Left" Width="16" Height="16" Margin="0,1,6,0" VerticalAlignment="Top">
+                                <Ellipse x:Name="Circle" Fill="{DynamicResource SettingsTrack}"/>
+                                <Ellipse x:Name="Dot" Width="5" Height="5" Fill="White" Visibility="Collapsed"/>
+                            </Grid>
+                            <ContentPresenter/>
+                        </DockPanel>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="Circle" Property="Fill" Value="{DynamicResource Accent}"/>
+                                <Setter TargetName="Dot" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Circle" Property="Opacity" Value=".8"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <DataTemplate x:Key="PasteIntoAppIllustration">
+            <Canvas x:Name="PasteIntoAppScene" Width="96" Height="64">
+                <Path Data="M 11,20 L 82,20 82,44 11,44 Z" Fill="{DynamicResource SettingsArtInset}"/>
+                <Border Canvas.Left="33" Canvas.Top="8" Width="49" Height="36" CornerRadius="4"
+                        Background="{DynamicResource SettingsArtPaper}" BorderBrush="{DynamicResource SettingsArtAppBorder}" BorderThickness="1"/>
+                <Path Stroke="{DynamicResource SettingsArtAppLines}" StrokeThickness="1" Data="M 34,16 H 81 M 40,23 H 74 M 40,28 H 68 M 40,33 H 59"/>
+                <Path Stroke="{DynamicResource SettingsArtCursor}" StrokeThickness="1.5" Data="M 64,30 V 36 M 62,30 H 66 M 62,36 H 66"/>
+                <Border Canvas.Left="10" Canvas.Top="44" Width="76" Height="13" CornerRadius="4" Background="{DynamicResource SettingsArtTray}"/>
+                <Path Fill="{DynamicResource SettingsArtChip}" Data="M 14,47 H 26 V 54 H 14 Z M 29,47 H 41 V 54 H 29 Z M 44,47 H 56 V 54 H 44 Z"/>
+                <Path Stroke="{DynamicResource SettingsArtInk}" StrokeThickness="1.4" Data="M 20,44 Q 21,32 36,25 M 30,25 H 36 V 31"/>
+            </Canvas>
+        </DataTemplate>
+        <DataTemplate x:Key="PasteIntoClipboardIllustration">
+            <Canvas x:Name="PasteIntoClipboardScene" Width="96" Height="64">
+                <Path Data="M 11,20 L 84,20 84,44 11,44 Z" Fill="{DynamicResource SettingsArtInset}"/>
+                <Border Canvas.Left="10" Canvas.Top="44" Width="76" Height="13" CornerRadius="4" Background="{DynamicResource SettingsArtTray}"/>
+                <Path Fill="{DynamicResource SettingsArtChip}" Data="M 14,47 H 26 V 54 H 14 Z M 29,47 H 41 V 54 H 29 Z M 44,47 H 56 V 54 H 44 Z"/>
+                <Border Canvas.Left="54" Canvas.Top="13" Width="25" Height="30" CornerRadius="3"
+                        Background="{DynamicResource SettingsArtPaper}" BorderBrush="{DynamicResource SettingsArtDocumentBorder}" BorderThickness="1"/>
+                <Border Canvas.Left="60" Canvas.Top="10" Width="13" Height="7" CornerRadius="2" Background="{DynamicResource SettingsArtDocumentTab}"/>
+                <Path Stroke="{DynamicResource SettingsArtDocumentLines}" StrokeThickness="1" Data="M 59,23 H 73 M 59,28 H 73 M 59,33 H 69"/>
+                <Path Stroke="{DynamicResource SettingsArtInk}" StrokeThickness="1.4" Data="M 20,44 Q 28,29 51,29 M 46,25 L 51,29 46,33"/>
+            </Canvas>
+        </DataTemplate>
+        <Style x:Key="SliderRail" TargetType="RepeatButton">
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RepeatButton">
+                        <Border Background="Transparent">
+                            <Border Height="6" CornerRadius="3" VerticalAlignment="Center" Background="{TemplateBinding Background}"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="RetentionSlider" TargetType="Slider">
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Slider">
+                        <Grid Background="Transparent">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="22"/>
+                                <RowDefinition Height="6"/>
+                            </Grid.RowDefinitions>
+                            <Track x:Name="PART_Track">
+                            <Track.DecreaseRepeatButton>
+                                <RepeatButton x:Name="FilledRail" Style="{StaticResource SliderRail}"
+                                              Background="{DynamicResource Accent}" Command="Slider.DecreaseLarge"/>
+                            </Track.DecreaseRepeatButton>
+                            <Track.IncreaseRepeatButton>
+                                <RepeatButton Style="{StaticResource SliderRail}" Background="{DynamicResource SettingsSliderRail}" Command="Slider.IncreaseLarge"/>
+                            </Track.IncreaseRepeatButton>
+                            <Track.Thumb>
+                                <Thumb Width="20" Height="16">
+                                    <Thumb.Template>
+                                        <ControlTemplate TargetType="Thumb">
+                                            <Border Background="White" BorderBrush="{DynamicResource SettingsGripBorder}" BorderThickness="1" CornerRadius="8">
+                                                <Border.Effect>
+                                                    <DropShadowEffect Color="Black" Opacity=".12" BlurRadius="5" ShadowDepth="1"/>
+                                                </Border.Effect>
+                                            </Border>
+                                        </ControlTemplate>
+                                    </Thumb.Template>
+                                </Thumb>
+                            </Track.Thumb>
+                            </Track>
+                            <Grid Grid.Row="1" Margin="10,0" IsHitTestVisible="False">
+                                <Grid.Resources>
+                                    <Style TargetType="Ellipse">
+                                        <Setter Property="Width" Value="2"/>
+                                        <Setter Property="Height" Value="2"/>
+                                        <Setter Property="Fill" Value="{DynamicResource SecondaryText}"/>
+                                        <Setter Property="Opacity" Value=".55"/>
+                                        <Setter Property="HorizontalAlignment" Value="Left"/>
+                                        <Setter Property="Margin" Value="-1,0,0,0"/>
+                                    </Style>
+                                </Grid.Resources>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Ellipse/>
+                                <Ellipse Grid.Column="1"/>
+                                <Ellipse Grid.Column="2"/>
+                                <Ellipse Grid.Column="3"/>
+                                <Ellipse Grid.Column="3" HorizontalAlignment="Right" Margin="0,0,-1,0"/>
+                            </Grid>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <DataTrigger Binding="{Binding IsActive, RelativeSource={RelativeSource AncestorType=Window}}" Value="False">
+                                <Setter TargetName="FilledRail" Property="Background" Value="{DynamicResource SettingsSliderInactiveFill}"/>
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="Hint" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{DynamicResource SecondaryText}"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        </ResourceDictionary>
+    </Window.Resources>
+    <Grid Background="{DynamicResource SettingsWindowBackground}">
+        <Grid x:Name="SettingsContent">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="202" MinWidth="164"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Border Margin="8" Padding="10,14" Background="{DynamicResource SettingsSidebar}" BorderBrush="{DynamicResource SettingsSidebarBorder}" BorderThickness="1" CornerRadius="16">
+                <DockPanel>
+                    <TextBlock DockPanel.Dock="Bottom" Margin="6,6,0,0">
+                        <Hyperlink Click="OpenHelp" Foreground="{DynamicResource SecondaryText}">ⓘ  帮助中心</Hyperlink>
+                    </TextBlock>
+                    <ListBox x:Name="Tabs" BorderThickness="0" Background="Transparent" ItemContainerStyle="{StaticResource SidebarRow}"
+                             AutomationProperties.Name="设置分类" SelectionChanged="SelectPage">
+                        <ListBoxItem AutomationProperties.Name="通用">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" Width="22"/>
+                                <TextBlock Text="通用"/>
+                            </StackPanel>
+                        </ListBoxItem>
+                        <ListBoxItem AutomationProperties.Name="隐私">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE72E;" FontFamily="Segoe MDL2 Assets" Width="22"/>
+                                <TextBlock Text="隐私"/>
+                            </StackPanel>
+                        </ListBoxItem>
+                        <ListBoxItem AutomationProperties.Name="键盘快捷键">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE765;" FontFamily="Segoe MDL2 Assets" Width="22"/>
+                                <TextBlock Text="键盘快捷键"/>
+                            </StackPanel>
+                        </ListBoxItem>
+                        <ListBoxItem AutomationProperties.Name="MCP 与 AI 工具">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE71B;" FontFamily="Segoe MDL2 Assets" Width="22"/>
+                                <TextBlock Text="MCP 与 AI 工具"/>
+                            </StackPanel>
+                        </ListBoxItem>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+
+            <DockPanel Grid.Column="1">
+                <TextBlock x:Name="PageTitle" DockPanel.Dock="Top" Margin="30,15,12,14" FontWeight="SemiBold"/>
+                <TextBlock x:Name="Status" DockPanel.Dock="Bottom" Margin="14,0,14,10" Foreground="{DynamicResource SettingsError}"
+                           TextWrapping="Wrap" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite"/>
+                <ScrollViewer x:Name="Detail" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                    <Grid Margin="20,0,18,6">
+                        <StackPanel x:Name="GeneralPage">
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <CheckBox x:Name="LaunchAtLogin" Style="{StaticResource Switch}" Content="登录时打开" Click="ChangeLaunchAtLogin"/>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <DockPanel Height="30" LastChildFill="False">
+                                        <TextBlock VerticalAlignment="Center" Text="后台运行"/>
+                                        <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" Foreground="{DynamicResource SecondaryText}" Text="通过系统托盘运行"/>
+                                    </DockPanel>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <CheckBox x:Name="PlaySounds" Style="{StaticResource Switch}" Content="音效" Click="ChangePreferences"/>
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Text="粘贴项目" Style="{StaticResource Section}"/>
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="100"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel>
+                                            <RadioButton x:Name="PasteToActiveApp" GroupName="PasteDestination" Style="{StaticResource PasteRadio}"
+                                                         Click="ChangePreferences" Margin="0,3,0,10"
+                                                         AutomationProperties.Name="到当前活动应用">
+                                                <StackPanel>
+                                                    <TextBlock Text="到当前活动应用" TextWrapping="Wrap"/>
+                                                    <TextBlock Text="将选定的项目直接粘贴到刚才使用的应用。" Style="{StaticResource Hint}"/>
+                                                </StackPanel>
+                                            </RadioButton>
+                                            <RadioButton x:Name="PasteToClipboard" GroupName="PasteDestination" Style="{StaticResource PasteRadio}"
+                                                         Click="ChangePreferences" Margin="0,3,0,10"
+                                                         AutomationProperties.Name="到剪贴板">
+                                                <StackPanel>
+                                                    <TextBlock Text="到剪贴板" TextWrapping="Wrap"/>
+                                                    <TextBlock Text="先复制项目，稍后手动粘贴。" Style="{StaticResource Hint}"/>
+                                                </StackPanel>
+                                            </RadioButton>
+                                        </StackPanel>
+                                        <Border x:Name="PasteDestinationIllustration" Grid.Column="1" Width="96" Height="64"
+                                                HorizontalAlignment="Right" CornerRadius="8" IsHitTestVisible="False">
+                                            <Border.Style>
+                                                <Style TargetType="Border">
+                                                    <Setter Property="VerticalAlignment" Value="Top"/>
+                                                    <Style.Triggers>
+                                                        <DataTrigger Binding="{Binding IsChecked, ElementName=PasteToClipboard}" Value="True">
+                                                            <Setter Property="VerticalAlignment" Value="Bottom"/>
+                                                        </DataTrigger>
+                                                    </Style.Triggers>
+                                                </Style>
+                                            </Border.Style>
+                                            <Border.Background>
+                                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                                    <GradientStop Color="{DynamicResource SettingsArtStart}" Offset="0"/>
+                                                    <GradientStop Color="{DynamicResource SettingsArtEnd}" Offset="1"/>
+                                                </LinearGradientBrush>
+                                            </Border.Background>
+                                            <ContentPresenter Content="{Binding IsChecked, ElementName=PasteToActiveApp}">
+                                                <ContentPresenter.Style>
+                                                    <Style TargetType="ContentPresenter">
+                                                        <Setter Property="ContentTemplate" Value="{StaticResource PasteIntoAppIllustration}"/>
+                                                        <Style.Triggers>
+                                                            <DataTrigger Binding="{Binding IsChecked, ElementName=PasteToClipboard}" Value="True">
+                                                                <Setter Property="ContentTemplate" Value="{StaticResource PasteIntoClipboardIllustration}"/>
+                                                            </DataTrigger>
+                                                        </Style.Triggers>
+                                                    </Style>
+                                                </ContentPresenter.Style>
+                                            </ContentPresenter>
+                                        </Border>
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}" Margin="0,0,0,10"/>
+                                    <CheckBox x:Name="PlainText" Style="{StaticResource SettingsCheckBox}" Content="始终以纯文本粘贴文本项目" Click="ChangePreferences"/>
+                                </StackPanel>
+                            </Border>
+                            <TextBlock Text="保留历史" Style="{StaticResource Section}"/>
+                            <Border Style="{StaticResource Card}">
+                                <StackPanel>
+                                    <local:HistoryRetentionSlider x:Name="Retention" Style="{StaticResource RetentionSlider}"
+                                                                  Margin="0,5,0,0" AutomationProperties.Name="保留历史"/>
+                                    <Grid Margin="10,0,10,8">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="2*"/>
+                                            <ColumnDefinition Width="2*"/>
+                                            <ColumnDefinition Width="2*"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="天" Margin="-6,0,0,0"/>
+                                        <TextBlock Grid.Column="1" Text="周" HorizontalAlignment="Center"/>
+                                        <TextBlock Grid.Column="2" Text="个月" HorizontalAlignment="Center"/>
+                                        <TextBlock Grid.Column="3" Text="年" HorizontalAlignment="Center"/>
+                                        <TextBlock Grid.Column="4" Text="永久" HorizontalAlignment="Right" Margin="0,0,-10,0"/>
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}" Margin="0,5,0,8"/>
+                                    <Button x:Name="ClearHistory" Content="删除历史…" Style="{StaticResource Action}" HorizontalAlignment="Right" Click="ConfirmClearHistory"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                        <StackPanel x:Name="PrivacyPage" Visibility="Collapsed">
+                            <local:ClippedBorder x:Name="PrivacyDisplayGroup" Style="{StaticResource PrivacyCard}" Margin="0,0,0,20">
+                                <StackPanel>
+                                    <DockPanel MinHeight="42" LastChildFill="True">
+                                        <CheckBox x:Name="ShowDuringCapture" DockPanel.Dock="Right" Style="{StaticResource Switch}"
+                                                  Click="ChangePreferences" VerticalAlignment="Center" AutomationProperties.Name="在屏幕共享期间显示" ToolTip="适用于支持 Windows 窗口捕获排除的软件。"/>
+                                        <StackPanel VerticalAlignment="Center" Margin="0,2">
+                                            <TextBlock Text="在屏幕共享期间显示"/>
+                                            <TextBlock Text="允许在共享屏幕时向其他人显示 Pasto。" Style="{StaticResource Hint}" Margin="0,3,0,0" FontSize="11"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <DockPanel MinHeight="42" LastChildFill="True">
+                                        <CheckBox x:Name="ShowLinkPreviews" DockPanel.Dock="Right" Style="{StaticResource Switch}"
+                                                  Click="ChangePreferences" VerticalAlignment="Center" AutomationProperties.Name="链接预览" ToolTip="显示链接域名和预览卡片。"/>
+                                        <StackPanel VerticalAlignment="Center" Margin="0,2">
+                                            <TextBlock Text="链接预览"/>
+                                            <TextBlock Text="显示已保存的链接预览。" Style="{StaticResource Hint}" Margin="0,3,0,0" FontSize="11"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </StackPanel>
+                            </local:ClippedBorder>
+                            <local:ClippedBorder x:Name="PrivacyCaptureGroup" Style="{StaticResource PrivacyCard}" Margin="0,0,0,20">
+                                <StackPanel>
+                                    <DockPanel MinHeight="42" LastChildFill="True">
+                                        <CheckBox x:Name="IgnorePrivateClipboard" DockPanel.Dock="Right" Style="{StaticResource Switch}"
+                                                  Click="ChangePreferences" VerticalAlignment="Center" AutomationProperties.Name="忽略机密内容" ToolTip="依赖来源应用提供机密或排除采集的剪贴板标记。"/>
+                                        <StackPanel VerticalAlignment="Center" Margin="0,2">
+                                            <TextBlock Text="忽略机密内容"/>
+                                            <TextBlock Text="在检测到时不保存密码和敏感数据。" Style="{StaticResource Hint}" Margin="0,3,0,0" FontSize="11"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <DockPanel MinHeight="42" LastChildFill="True">
+                                        <CheckBox x:Name="IgnoreTransientClipboard" DockPanel.Dock="Right" Style="{StaticResource Switch}"
+                                                  Click="ChangePreferences" VerticalAlignment="Center" AutomationProperties.Name="忽略瞬时内容" ToolTip="依赖来源应用提供临时或自动生成的剪贴板标记。"/>
+                                        <StackPanel VerticalAlignment="Center" Margin="0,2">
+                                            <TextBlock Text="忽略瞬时内容"/>
+                                            <TextBlock Text="不要保存其他应用程序生成的临时数据。" Style="{StaticResource Hint}" Margin="0,3,0,0" FontSize="11"/>
+                                        </StackPanel>
+                                    </DockPanel>
+                                </StackPanel>
+                            </local:ClippedBorder>
+                            <TextBlock Text="忽略应用程序" Style="{StaticResource Section}" Margin="10,8,0,3"/>
+                            <TextBlock Text="不要保存从以下应用程序复制的内容。" Style="{StaticResource Hint}" Margin="10,0,10,8"/>
+                            <local:ClippedBorder x:Name="PrivacyExclusionGroup" Style="{StaticResource PrivacyCard}" Padding="0">
+                                <StackPanel>
+                                    <Grid>
+                                        <ListBox x:Name="ExcludedApplications" Height="40" Background="Transparent" BorderThickness="0"
+                                                 SelectionMode="Extended" ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.ScrollUnit="Pixel"
+                                                 AutomationProperties.Name="忽略的应用" SelectionChanged="SelectApplication" KeyDown="HandleApplicationKey">
+                                            <ListBox.ItemTemplate>
+                                                <DataTemplate>
+                                                    <DockPanel Loaded="LoadApplicationDisplay">
+                                                        <Grid DockPanel.Dock="Left" Width="20" Height="20" Margin="0,0,8,0">
+                                                            <Path x:Name="FallbackIcon" Data="M 2,3 H 18 V 17 H 2 Z M 2,7 H 18" Stroke="{DynamicResource SettingsFallbackIcon}"
+                                                                  StrokeThickness="1.4" Stretch="Uniform" Width="16" Height="16" Visibility="Collapsed"/>
+                                                            <Image Width="20" Height="20" Source="{Binding Icon}" RenderOptions.BitmapScalingMode="HighQuality"/>
+                                                        </Grid>
+                                                        <TextBlock Text="{Binding Name}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                                                    </DockPanel>
+                                                    <DataTemplate.Triggers>
+                                                        <DataTrigger Binding="{Binding Icon}" Value="{x:Null}">
+                                                            <Setter TargetName="FallbackIcon" Property="Visibility" Value="Visible"/>
+                                                        </DataTrigger>
+                                                    </DataTemplate.Triggers>
+                                                </DataTemplate>
+                                            </ListBox.ItemTemplate>
+                                            <ListBox.ItemContainerStyle>
+                                                <Style TargetType="ListBoxItem">
+                                                    <Setter Property="Foreground" Value="{DynamicResource SettingsText}"/>
+                                                    <Setter Property="Background" Value="Transparent"/>
+                                                    <Setter Property="Template" Value="{StaticResource SettingsOptionRow}"/>
+                                                    <Setter Property="Height" Value="32"/>
+                                                    <Setter Property="BorderBrush" Value="{DynamicResource SettingsLine}"/>
+                                                    <Setter Property="BorderThickness" Value="0,0,0,1"/>
+                                                    <Setter Property="Padding" Value="10,0"/>
+                                                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                                    <Setter Property="ToolTip" Value="{Binding Path}"/>
+                                                </Style>
+                                            </ListBox.ItemContainerStyle>
+                                        </ListBox>
+                                        <TextBlock x:Name="NoExcludedApplications" Text="没有项目" IsHitTestVisible="False" HorizontalAlignment="Center"
+                                                   VerticalAlignment="Center" Style="{StaticResource Hint}"/>
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <StackPanel Orientation="Horizontal" Margin="0">
+                                        <Button x:Name="AddExcludedApplication" Content="+" Width="20" Height="24" Style="{StaticResource IconAction}" AutomationProperties.Name="添加应用" Click="ChooseApplication"/>
+                                        <Border Width="1" Margin="0,3" Background="{DynamicResource SettingsLine}"/>
+                                        <Button x:Name="RemoveExcludedApplication" Content="−" Width="20" Height="24" Style="{StaticResource IconAction}"
+                                                IsEnabled="False" AutomationProperties.Name="移除应用" Click="RemoveApplication"/>
+                                    </StackPanel>
+                                </StackPanel>
+                            </local:ClippedBorder>
+                        </StackPanel>
+                        <StackPanel x:Name="ShortcutsPage" Visibility="Collapsed" Grid.IsSharedSizeScope="True">
+                            <Border Style="{StaticResource Card}" Padding="10,0">
+                                <StackPanel>
+                                    <Grid Height="36">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto" SharedSizeGroup="ShortcutRecorder"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock VerticalAlignment="Center" Text="启动 Pasto" TextWrapping="Wrap" Margin="0,0,6,0"/>
+                                        <ContentControl Style="{StaticResource RecorderFrame}">
+                                            <Grid>
+                                                <Button x:Name="HistoryRecorder" Style="{StaticResource Recorder}" Tag="History" Click="RecordShortcut"
+                                                        AutomationProperties.Name="启动 Pasto快捷键"/>
+                                                <Button x:Name="ClearHistoryShortcut" Content="×" Style="{StaticResource IconAction}"
+                                                        Width="24" Height="24" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                        Tag="History" Click="ClearShortcut" AutomationProperties.Name="清除启动 Pasto快捷键"/>
+                                            </Grid>
+                                        </ContentControl>
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Grid Height="36">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto" SharedSizeGroup="ShortcutRecorder"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock VerticalAlignment="Center" Text="启动 Pasto Stack" TextWrapping="Wrap" Margin="0,0,6,0"/>
+                                        <ContentControl Style="{StaticResource RecorderFrame}">
+                                            <Grid>
+                                                <Button x:Name="StackRecorder" Style="{StaticResource Recorder}" Tag="Stack" Click="RecordShortcut"
+                                                        AutomationProperties.Name="启动 Pasto Stack快捷键"/>
+                                                <Button x:Name="ClearStackShortcut" Content="×" Style="{StaticResource IconAction}"
+                                                        Width="24" Height="24" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                        Tag="Stack" Click="ClearShortcut" AutomationProperties.Name="清除启动 Pasto Stack快捷键"/>
+                                            </Grid>
+                                        </ContentControl>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource Card}" Padding="10,0">
+                                <StackPanel>
+                                    <Grid Height="36">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto" SharedSizeGroup="ShortcutRecorder"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock VerticalAlignment="Center" Text="显示下一个 Pasto" TextWrapping="Wrap" Margin="0,0,6,0"/>
+                                        <ContentControl Style="{StaticResource RecorderFrame}">
+                                            <Grid>
+                                                <Button x:Name="NextGroupRecorder" Style="{StaticResource Recorder}" Tag="NextGroup" Click="RecordShortcut"
+                                                        AutomationProperties.Name="显示下一个 Pasto快捷键"/>
+                                                <Button x:Name="ClearNextGroupShortcut" Content="×" Style="{StaticResource IconAction}"
+                                                        Width="24" Height="24" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                        Tag="NextGroup" Click="ClearShortcut" AutomationProperties.Name="清除显示下一个 Pasto快捷键"/>
+                                            </Grid>
+                                        </ContentControl>
+                                    </Grid>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <Grid Height="36">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto" SharedSizeGroup="ShortcutRecorder"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock VerticalAlignment="Center" Text="显示上一个 Pasto" TextWrapping="Wrap" Margin="0,0,6,0"/>
+                                        <ContentControl Style="{StaticResource RecorderFrame}">
+                                            <Grid>
+                                                <Button x:Name="PreviousGroupRecorder" Style="{StaticResource Recorder}" Tag="PreviousGroup" Click="RecordShortcut"
+                                                        AutomationProperties.Name="显示上一个 Pasto快捷键"/>
+                                                <Button x:Name="ClearPreviousGroupShortcut" Content="×" Style="{StaticResource IconAction}"
+                                                        Width="24" Height="24" HorizontalAlignment="Right" VerticalAlignment="Center"
+                                                        Tag="PreviousGroup" Click="ClearShortcut" AutomationProperties.Name="清除显示上一个 Pasto快捷键"/>
+                                            </Grid>
+                                        </ContentControl>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+                            <Border Style="{StaticResource Card}" Padding="10,0">
+                                <StackPanel>
+                                    <DockPanel Height="36" LastChildFill="False">
+                                        <TextBlock VerticalAlignment="Center" Text="快速粘贴"/>
+                                        <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" Text="+ 1…9" Margin="8,0,0,0"/>
+                                        <ComboBox DockPanel.Dock="Right" x:Name="QuickPasteChoice" VerticalAlignment="Center"
+                                                  Style="{StaticResource ModifierSelector}" AutomationProperties.Name="快速粘贴"
+                                                  SelectionChanged="ChangeShortcutModifier"/>
+                                    </DockPanel>
+                                    <Border Style="{StaticResource Divider}"/>
+                                    <DockPanel Height="36" LastChildFill="False">
+                                        <TextBlock VerticalAlignment="Center" Text="纯文本模式"/>
+                                        <ComboBox DockPanel.Dock="Right" x:Name="PlainTextChoice" VerticalAlignment="Center"
+                                                  Style="{StaticResource ModifierSelector}" AutomationProperties.Name="纯文本模式"
+                                                  SelectionChanged="ChangeShortcutModifier"/>
+                                    </DockPanel>
+                                </StackPanel>
+                            </Border>
+                            <TextBlock x:Name="ShortcutRegistrationStatus" Foreground="{DynamicResource SettingsError}" TextWrapping="Wrap"
+                                       Margin="0,0,0,8" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite"/>
+                            <Button x:Name="ResetShortcutsButton" Content="将快捷方式重置为默认…" Style="{StaticResource Action}"
+                                    Click="ConfirmResetShortcuts" HorizontalAlignment="Right"/>
+                        </StackPanel>
+                        <StackPanel x:Name="McpPage" Visibility="Collapsed">
+                            <Border x:Name="McpStatusCard" Style="{StaticResource Card}" Margin="0,0,0,20">
+                                <StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                                        <Viewbox Width="14" Height="14" Margin="0,0,9,0" VerticalAlignment="Center">
+                                            <Grid Width="16" Height="16">
+                                                <Ellipse Margin="1" Stroke="{DynamicResource SettingsText}" StrokeThickness="1.4"/>
+                                                <Path x:Name="McpAvailabilityMark" Data="M 4.5,8 L 7,10.5 L 11.5,5.5"
+                                                      Stroke="{DynamicResource SettingsText}" StrokeThickness="1.4"
+                                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"/>
+                                            </Grid>
+                                        </Viewbox>
+                                        <TextBlock x:Name="McpStatus" VerticalAlignment="Center"/>
+                                    </StackPanel>
+                                    <TextBlock Text="连接 AI 工具，让它们搜索、读取和整理保存在 Pasto 中的内容。连接由你选择的客户端在本机建立。"
+                                               Style="{StaticResource Hint}"/>
+                                </StackPanel>
+                            </Border>
+                            <Button x:Name="ConnectMcpButton" Content="连接 AI 工具…" Style="{StaticResource Action}"
+                                    Click="ShowMcpConfiguration" HorizontalAlignment="Right"/>
+                        </StackPanel>
+                    </Grid>
+                </ScrollViewer>
+            </DockPanel>
+        </Grid>
+
+        <Grid x:Name="McpConfiguration" Background="{DynamicResource SettingsScrim}" Visibility="Collapsed"
+              KeyboardNavigation.TabNavigation="Cycle" KeyboardNavigation.ControlTabNavigation="Cycle">
+            <Grid.Resources>
+                <Style x:Key="McpSheetAction" TargetType="Button" BasedOn="{StaticResource Action}">
+                    <Setter Property="Background" Value="{DynamicResource SettingsMcpAction}"/>
+                    <Setter Property="MinHeight" Value="22"/>
+                    <Setter Property="MinWidth" Value="44"/>
+                    <Setter Property="Padding" Value="8,0"/>
+                </Style>
+            </Grid.Resources>
+            <ScrollViewer x:Name="McpConfigurationScroll" Margin="18,20,18,0" VerticalScrollBarVisibility="Auto"
+                          HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                <Border x:Name="McpConfigurationSurface" Background="{DynamicResource SettingsMcpSurface}"
+                        BorderBrush="{DynamicResource SettingsPopupBorder}" BorderThickness="1" CornerRadius="14" Padding="24"
+                        MaxWidth="420" HorizontalAlignment="Stretch" VerticalAlignment="Top">
+                    <StackPanel>
+                        <TextBlock Text="连接 AI 工具" FontSize="14" FontWeight="SemiBold"/>
+                        <TextBlock Text="将以下配置添加到支持 MCP 的客户端。客户端会在本机启动 Pasto 服务。"
+                                   Style="{StaticResource Hint}" Margin="0,16,0,16"/>
+                        <Border x:Name="McpCodeRegion" Background="{DynamicResource SettingsCodeBackground}"
+                                CornerRadius="8" Height="180" Padding="12">
+                            <TextBox x:Name="McpConfigText" IsReadOnly="True" Background="Transparent"
+                                     Foreground="{DynamicResource SettingsText}" BorderThickness="0" Padding="0"
+                                     SelectionBrush="{DynamicResource Accent}" FontFamily="Consolas" FontSize="11"
+                                     VerticalScrollBarVisibility="Auto" TextWrapping="Wrap" FocusVisualStyle="{x:Null}" TabIndex="0"
+                                     AutomationProperties.Name="MCP 客户端配置"/>
+                        </Border>
+                        <TextBlock x:Name="McpCopyStatus" Foreground="{DynamicResource SettingsError}" TextWrapping="Wrap"
+                                   Margin="0,8,0,0" Visibility="Collapsed" AutomationProperties.LiveSetting="Polite"/>
+                        <DockPanel Margin="0,16,0,0" LastChildFill="False">
+                            <Button x:Name="CloseMcpButton" DockPanel.Dock="Right" Content="完成" Style="{StaticResource McpSheetAction}"
+                                    Click="CloseMcpConfiguration" IsDefault="True" TabIndex="2"/>
+                            <Button x:Name="CopyMcpButton" Content="复制" AutomationProperties.Name="复制配置"
+                                    Style="{StaticResource McpSheetAction}" Click="CopyMcpConfiguration" TabIndex="1"/>
+                        </DockPanel>
+                    </StackPanel>
+                </Border>
+            </ScrollViewer>
+        </Grid>
+
+        <Grid x:Name="Confirmation" Background="{DynamicResource SettingsScrim}" Visibility="Collapsed" KeyboardNavigation.TabNavigation="Cycle">
+            <Grid.Resources>
+                <ControlTemplate x:Key="HistorySheetButton" TargetType="Button">
+                    <Border x:Name="Pill" Background="{TemplateBinding Background}" CornerRadius="14"
+                            BorderBrush="Transparent" BorderThickness="1">
+                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+                    <ControlTemplate.Triggers>
+                        <Trigger Property="IsKeyboardFocused" Value="True">
+                            <Setter TargetName="Pill" Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                        </Trigger>
+                        <Trigger Property="IsMouseOver" Value="True">
+                            <Setter TargetName="Pill" Property="Opacity" Value=".85"/>
+                        </Trigger>
+                        <Trigger Property="IsPressed" Value="True">
+                            <Setter TargetName="Pill" Property="Opacity" Value=".7"/>
+                        </Trigger>
+                        <Trigger Property="IsEnabled" Value="False">
+                            <Setter TargetName="Pill" Property="Opacity" Value=".5"/>
+                        </Trigger>
+                    </ControlTemplate.Triggers>
+                </ControlTemplate>
+                <Style x:Key="SheetAction" TargetType="Button" BasedOn="{StaticResource Action}">
+                    <Setter Property="FlowDirection" Value="LeftToRight"/>
+                    <Style.Triggers>
+                        <DataTrigger Binding="{Binding Tag, ElementName=Confirmation}" Value="History">
+                            <Setter Property="Width" Value="110"/>
+                            <Setter Property="Height" Value="28"/>
+                            <Setter Property="Template" Value="{StaticResource HistorySheetButton}"/>
+                        </DataTrigger>
+                    </Style.Triggers>
+                </Style>
+            </Grid.Resources>
+            <Border x:Name="ConfirmationSurface" BorderBrush="{DynamicResource SettingsPopupBorder}" BorderThickness="1"
+                    CornerRadius="14" Margin="18,20,18,0" VerticalAlignment="Top">
+                <Border.Style>
+                    <Style TargetType="Border">
+                        <Setter Property="MaxWidth" Value="360"/>
+                        <Setter Property="Padding" Value="18"/>
+                        <Setter Property="Background" Value="{DynamicResource SettingsDialogBackground}"/>
+                        <Style.Triggers>
+                            <DataTrigger Binding="{Binding Tag, ElementName=Confirmation}" Value="History">
+                                <Setter Property="MaxWidth" Value="260"/>
+                                <Setter Property="MinHeight" Value="139"/>
+                                <Setter Property="Padding" Value="15,19,15,15"/>
+                                <Setter Property="Background" Value="{DynamicResource SettingsCardBackground}"/>
+                            </DataTrigger>
+                        </Style.Triggers>
+                    </Style>
+                </Border.Style>
+                <StackPanel>
+                    <TextBlock x:Name="ConfirmationTitle" FontWeight="SemiBold" TextWrapping="Wrap">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock">
+                                <Setter Property="FontSize" Value="14"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Tag, ElementName=Confirmation}" Value="History">
+                                        <Setter Property="FontSize" Value="13"/>
+                                        <Setter Property="Margin" Value="6,0"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <TextBlock x:Name="ConfirmationMessage">
+                        <TextBlock.Style>
+                            <Style TargetType="TextBlock" BasedOn="{StaticResource Hint}">
+                                <Setter Property="Margin" Value="0,6,0,16"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Tag, ElementName=Confirmation}" Value="History">
+                                        <Setter Property="FontSize" Value="13"/>
+                                        <Setter Property="Foreground" Value="{DynamicResource SettingsText}"/>
+                                        <Setter Property="Margin" Value="6,8,6,15"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </TextBlock.Style>
+                    </TextBlock>
+                    <StackPanel Orientation="Horizontal">
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel">
+                                <Setter Property="HorizontalAlignment" Value="Right"/>
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Tag, ElementName=Confirmation}" Value="History">
+                                        <Setter Property="FlowDirection" Value="RightToLeft"/>
+                                        <Setter Property="HorizontalAlignment" Value="Center"/>
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </StackPanel.Style>
+                        <Button x:Name="ConfirmButton" Foreground="{DynamicResource SettingsError}" Margin="0,0,8,0"
+                                KeyboardNavigation.TabIndex="1" Click="ConfirmAction">
+                            <Button.Style>
+                                <Style TargetType="Button" BasedOn="{StaticResource SheetAction}">
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Tag, ElementName=Confirmation}" Value="History">
+                                            <Setter Property="Background" Value="{DynamicResource SettingsHistoryDelete}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Button.Style>
+                        </Button>
+                        <Button x:Name="CancelButton" Content="取消" Style="{StaticResource SheetAction}"
+                                IsDefault="True" KeyboardNavigation.TabIndex="0" Click="CancelConfirmation"/>
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

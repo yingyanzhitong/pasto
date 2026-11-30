@@ -1,0 +1,23 @@
+The two SQLite files distribute dictionary data separately from the Pasto code.
+
+english.sqlite — adapted from WordNet 3.1.
+Copyright 2011 by Princeton University. All rights reserved.
+See WordNet-LICENSE.txt for the license and disclaimer.
+Archive: https://wordnetcode.princeton.edu/wn3.1.dict.tar.gz
+SHA-256: 3f7d8be8ef6ecc7167d39b10d66954ec734280b5bdcd57f7d9eafe429d11c22a
+The import keeps the term indexes, glosses and exception lists for four parts
+of speech and omits the rest of the original WordNet relational data.
+
+chinese.sqlite — adapted from CC-CEDICT, maintained by the CC-CEDICT
+contributors, published by MDBG, export dated 2026-11-26T03:10:43Z.
+Referenced work: CEDICT - Copyright (C) 1997, 1998 Paul Andrew Denisowski.
+The adapted Chinese database is available under CC BY-SA 4.0 International.
+See CC-BY-SA-4.0.txt or https://creativecommons.org/licenses/by-sa/4.0/.
+Archive: https://www.mdbg.net/chinese/export/cedict/cedict_1_0_ts_utf-8_mdbg.txt.gz
+Project: https://cc-cedict.org/wiki/
+SHA-256: dccb1ac4cb174ec21777a7182253ffb692df30ea2603c63fffc85bbbe75452b5
+The import stores the readings and glosses and indexes normalized simplified
+and traditional spelling in SQLite.
+
+Rebuild the derived files from the upstream archives:
+python3 windows/scripts/build-lookup-dictionaries.py --wordnet wn3.1.dict.tar.gz --cedict cedict_1_0_ts_utf-8_mdbg.txt.gz --output windows/src/Pasto.Windows/Dictionary

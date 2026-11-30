@@ -1,0 +1,64 @@
+<Window x:Class="Pasto.Windows.CardColorPickerWindow" x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:Pasto.Windows"
+        Title="颜色" Width="248" Height="336" WindowStyle="None" ResizeMode="NoResize"
+        AllowsTransparency="True" Background="Transparent" ShowInTaskbar="False"
+        Topmost="True" UseLayoutRounding="True" FontFamily="Segoe UI, Microsoft YaHei UI"
+        Foreground="#242424" FontSize="13">
+    <local:ClippedBorder CornerRadius="16" Background="#F1F0EE"
+                         BorderBrush="#33000000" BorderThickness="1" Padding="16,10">
+        <StackPanel>
+            <TextBlock Text="颜色" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,0,0,8"/>
+            <Canvas x:Name="Wheel" Width="196" Height="196" HorizontalAlignment="Center"
+                    Background="Transparent" Cursor="Cross" Focusable="True" AutomationProperties.Name="色轮">
+                <Image x:Name="WheelImage" Width="196" Height="196" IsHitTestVisible="False"/>
+                <Ellipse x:Name="WheelShadow" Width="196" Height="196" Fill="Black" IsHitTestVisible="False"/>
+                <Ellipse x:Name="WheelCursor" Width="12" Height="12" Stroke="White" StrokeThickness="2"
+                         IsHitTestVisible="False">
+                    <Ellipse.Effect>
+                        <DropShadowEffect Color="Black" BlurRadius="2" ShadowDepth="0" Opacity="0.85"/>
+                    </Ellipse.Effect>
+                </Ellipse>
+            </Canvas>
+            <DockPanel Margin="0,12,0,0">
+                <TextBlock Text="亮度" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <Slider x:Name="Brightness" Minimum="0" Maximum="1" SmallChange="0.01" LargeChange="0.1"
+                        Height="18" VerticalAlignment="Center" IsDirectionReversed="True" AutomationProperties.Name="亮度">
+                    <Slider.Template>
+                        <ControlTemplate TargetType="Slider">
+                            <Grid>
+                                <Border Height="10" VerticalAlignment="Center" CornerRadius="5"
+                                        Background="{TemplateBinding Background}"/>
+                                <Track x:Name="PART_Track" IsDirectionReversed="{TemplateBinding IsDirectionReversed}">
+                                    <Track.DecreaseRepeatButton>
+                                        <RepeatButton Command="Slider.DecreaseLarge" Opacity="0" Focusable="False"/>
+                                    </Track.DecreaseRepeatButton>
+                                    <Track.Thumb>
+                                        <Thumb Width="8" Height="16">
+                                            <Thumb.Template>
+                                                <ControlTemplate TargetType="Thumb">
+                                                    <Border CornerRadius="4" Background="White" BorderBrush="#33000000" BorderThickness="1"/>
+                                                </ControlTemplate>
+                                            </Thumb.Template>
+                                        </Thumb>
+                                    </Track.Thumb>
+                                    <Track.IncreaseRepeatButton>
+                                        <RepeatButton Command="Slider.IncreaseLarge" Opacity="0" Focusable="False"/>
+                                    </Track.IncreaseRepeatButton>
+                                </Track>
+                            </Grid>
+                        </ControlTemplate>
+                    </Slider.Template>
+                </Slider>
+            </DockPanel>
+            <DockPanel Margin="0,8,0,0">
+                <Border x:Name="CurrentColor" Width="26" Height="26" CornerRadius="5" Margin="0,0,8,0"
+                        BorderBrush="#33000000" BorderThickness="1"/>
+                <TextBlock Text="HEX" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <TextBox x:Name="HexInput" Height="28" Padding="6,0" VerticalContentAlignment="Center"
+                         FontFamily="Consolas" MaxLength="7" CharacterCasing="Upper" AutomationProperties.Name="十六进制颜色"/>
+            </DockPanel>
+        </StackPanel>
+    </local:ClippedBorder>
+</Window>

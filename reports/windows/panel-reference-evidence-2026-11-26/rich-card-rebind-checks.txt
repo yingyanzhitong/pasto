@@ -1,0 +1,9 @@
+PASS Warm bind applies formatting directly with no fallback.
+PASS Warm-to-warm bind publishes only the new formatting.
+PASS A matching path with attached formatting does no extra work.
+PASS Cached empty formatting uses the current fallback.
+PASS No-format entry uses the fallback once.
+PASS Cold bind displays fallback pending the parser.
+PASS A warm replacement cancels the cold reader.
+PASS Unloading cancels the cold reader and restores fallback.
+PASS Cold completion applies its current result once.

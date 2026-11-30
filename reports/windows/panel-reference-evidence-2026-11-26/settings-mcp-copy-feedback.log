@@ -1,0 +1,8 @@
+Native sheet kept its layout after writing the exact JSON to an isolated pasteboard.
+SwiftUI source sheet after copy light: (420.0, 342.0), 420 x 342
+PASS old copy failure is ignored in the newly opened sheet
+PASS latest copy feedback is retained
+PASS retry clears an error while preserving the sheet
+PASS sequence change during a busy retry prevents a stale MCP write
+PASS an accepted copy still publishes and flushes the data
+Pasto MCP stdio smoke passed: negotiation, discovery, validation, shared storage, tools, notifications

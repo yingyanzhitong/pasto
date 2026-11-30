@@ -1,0 +1,37 @@
+PASS x64 SendInput ABI
+PASS 发送 Shift+Alt+V 合成输入
+PASS Shift+Alt+V 实际触发全局快捷键
+PASS Shift+Alt+C 实际触发全局 Stack 快捷键
+PASS 修改后实际触发 Ctrl+Shift+F9 全局快捷键
+PASS 系统剪贴板通知与 STA 采集
+PASS 文本格式写回
+PASS 应用写回抑制采集
+PASS 暂停采集
+PASS 标准图片采集与缩略图
+PASS 图片恢复
+PASS 文件路径采集
+PASS 文件路径恢复
+PASS 应用程序可读取真实可执行文件图标
+PASS 窗口隐藏时预读首屏
+PASS 首次打开立即使用预读卡片
+PASS 打开面板时内容从底部滑入
+PASS 面板内容与遮罩按 26 点圆角裁剪
+PASS 剪贴板标签尺寸与选中底色对齐
+PASS 工具栏按钮按 macOS 尺寸及间距排列
+PASS 横向虚拟面板
+PASS 只创建可视区域附近的卡片
+PASS 默认选中最新图片
+PASS 真实图标与来源标记渲染成功
+PASS 卡片内容圆角和图片尺寸底牌对齐
+PASS 来源图标完整落在卡头内
+PASS 未知来源不占用图标位置
+PASS 可见卡片共享同一份静态阴影
+PASS 链接卡显示指南针，文本文件卡读取本地页面内容
+PASS 链接显示路径，文件标题显示数量，长路径在第二行保留文件名
+PASS 鼠标置于卡片列表
+System.Threading.Tasks.TaskCanceledException: A task was canceled.
+   at Program.WaitUntilAsync(Func`1 condition)
+   at Program.RunAsync()
+   at Program.RunAsync()
+   at Program.RunAsync()
+   at Program.<>c__DisplayClass3_0.<<Main>b__0>d.MoveNext()

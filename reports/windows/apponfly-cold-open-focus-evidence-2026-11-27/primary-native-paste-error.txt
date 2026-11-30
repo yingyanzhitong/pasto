@@ -1,0 +1,5 @@
+System.IO.IOException: The process cannot access the file 'history.db' because it is being used by another process.
+   at System.IO.FileSystem.RemoveDirectoryRecursive(String fullPath, WIN32_FIND_DATA& findData, Boolean topLevel)
+   at System.IO.FileSystem.RemoveDirectory(String fullPath, Boolean recursive)
+   at Program.RunPasteProbeAsync(String executable, PasteProbe probe)
+   at Program.<>c__DisplayClass120_0.<<Main>b__0>d.MoveNext()

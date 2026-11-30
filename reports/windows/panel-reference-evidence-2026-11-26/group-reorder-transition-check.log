@@ -1,0 +1,8 @@
+PASS loaded range shows projected order and keeps selection before storage completes
+PASS matching stored order finishes with no additional selection or list rebuild
+PASS storage failure restores original order and retains a newer selection
+PASS late failure leaves the newly opened group alone
+PASS storage result reconciles an externally changed order
+PASS drag containing off-page cards waits instead of projecting unknown data
+PASS membership change requests a fresh page
+PASS no committed order cancels the projection and schedules an authoritative refresh

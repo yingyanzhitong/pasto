@@ -1,0 +1,74 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Color x:Key="PanelCardColor">#FFFFFF</Color>
+    <Color x:Key="PanelCardFadeStart">#00FFFFFF</Color>
+    <Color x:Key="PanelLinkGradientStart">#FFFFFF</Color>
+    <Color x:Key="PanelLinkGradientEnd">#F2F2F7</Color>
+    <Color x:Key="PanelOutlineTop">#9EFFFFFF</Color>
+    <Color x:Key="PanelOutlineEdge">#38FFFFFF</Color>
+    <SolidColorBrush x:Key="PanelTextForeground" Color="#242424"/>
+    <SolidColorBrush x:Key="PanelControlForeground" Color="#292929"/>
+    <SolidColorBrush x:Key="ToolbarTint" Color="#1A000000"/>
+    <SolidColorBrush x:Key="ToolbarHover" Color="#0D000000"/>
+    <SolidColorBrush x:Key="ToolbarPressed" Color="#26000000"/>
+    <SolidColorBrush x:Key="FilterSurfaceBrush" Color="#FAE5DFDD"/>
+    <SolidColorBrush x:Key="FilterChoiceBrush" Color="#DCD6D4"/>
+    <SolidColorBrush x:Key="PanelSecondaryText" Color="#626262"/>
+    <SolidColorBrush x:Key="PanelDetailText" Color="#626269"/>
+    <SolidColorBrush x:Key="PanelShortcutHintBackground" Color="White"/>
+    <SolidColorBrush x:Key="PanelShortcutHintForeground" Color="#80000000"/>
+    <SolidColorBrush x:Key="PanelLinkText" Color="#666666"/>
+    <SolidColorBrush x:Key="PanelLinkPlainText" Color="#777777"/>
+    <SolidColorBrush x:Key="PanelLinkCompass" Color="#ADADAF"/>
+    <SolidColorBrush x:Key="PanelImageBadge" Color="#E8F4F4F4"/>
+    <SolidColorBrush x:Key="PanelImageBadgeText" Color="#616161"/>
+    <SolidColorBrush x:Key="PanelCompactTimestamp" Color="#7C7C7C"/>
+    <SolidColorBrush x:Key="PanelSearchGlyph" Color="#606060"/>
+    <SolidColorBrush x:Key="PanelFilterGlyph" Color="#555555"/>
+    <SolidColorBrush x:Key="PanelClearGlyph" Color="#545454"/>
+    <SolidColorBrush x:Key="PanelClearMark" Color="#EBEBEB"/>
+    <SolidColorBrush x:Key="PanelSuggestionText" Color="#262626"/>
+    <SolidColorBrush x:Key="PanelConfirmScrim" Color="#14000000"/>
+    <SolidColorBrush x:Key="PanelConfirmSurface" Color="#EAD7D4D1"/>
+    <SolidColorBrush x:Key="PanelConfirmOutline" Color="#1A000000"/>
+    <SolidColorBrush x:Key="PanelConfirmCancel" Color="#33000000"/>
+    <SolidColorBrush x:Key="HistoryConfirmSurface" Color="#F4F4F4"/>
+    <SolidColorBrush x:Key="HistoryConfirmCancel" Color="#E8E8E8"/>
+    <SolidColorBrush x:Key="HistoryConfirmDelete" Color="#F7C5C5"/>
+    <SolidColorBrush x:Key="HistoryConfirmDeleteText" Color="#A62920"/>
+    <SolidColorBrush x:Key="PanelHintBackground" Color="#F2E4E1DD"/>
+    <SolidColorBrush x:Key="PanelHintOutline" Color="#20000000"/>
+    <SolidColorBrush x:Key="PanelScrollThumb" Color="#C9C9CE"/>
+    <SolidColorBrush x:Key="PanelCardSurface" Color="{StaticResource PanelCardColor}"/>
+    <SolidColorBrush x:Key="PanelLinkCaptionSurface" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="PdfPreviewBackdrop" Color="#F0F0F0"/>
+    <SolidColorBrush x:Key="PreviewLinkOutline" Color="#1A000000"/>
+    <SolidColorBrush x:Key="PreviewLinkFooterForeground" Color="#3D3D3D"/>
+    <SolidColorBrush x:Key="PreviewLinkCompass" Color="#B0B0B0"/>
+    <SolidColorBrush x:Key="PreviewLinkForeground" Color="#80000000"/>
+    <SolidColorBrush x:Key="PreviewChrome" Color="#F1F0EE"/>
+    <SolidColorBrush x:Key="PreviewOutline" Color="#33000000"/>
+    <SolidColorBrush x:Key="PreviewHeaderHover" Color="#0D000000"/>
+    <SolidColorBrush x:Key="PreviewHeaderPressed" Color="#26000000"/>
+    <SolidColorBrush x:Key="PreviewHeaderForeground" Color="#242424"/>
+    <SolidColorBrush x:Key="PreviewHeaderDisabled" Color="#C8C8C8"/>
+    <SolidColorBrush x:Key="PreviewCloseCircle" Color="#99000000"/>
+    <SolidColorBrush x:Key="PreviewBodyBrush" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="PreviewRichBodyBrush" Color="#FFFFFF"/>
+    <DrawingBrush x:Key="PreviewCheckerboard" TileMode="Tile" Viewport="0,0,16,16" ViewportUnits="Absolute" Viewbox="0,0,16,16" ViewboxUnits="Absolute">
+        <DrawingBrush.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#F2F2F2" Geometry="M 0,0 H 16 V 16 H 0 Z"/>
+                <GeometryDrawing Brush="#E5E5E5" Geometry="M 0,0 H 8 V 8 H 0 Z M 8,8 H 16 V 16 H 8 Z"/>
+            </DrawingGroup>
+        </DrawingBrush.Drawing>
+    </DrawingBrush>
+    <DrawingBrush x:Key="Checkerboard" TileMode="Tile" Viewport="0,0,16,16" ViewportUnits="Absolute" Viewbox="0,0,16,16" ViewboxUnits="Absolute">
+        <DrawingBrush.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="#FFFFFF" Geometry="M 0,0 H 16 V 16 H 0 Z"/>
+                <GeometryDrawing Brush="#F2F2F2" Geometry="M 0,0 H 8 V 8 H 0 Z M 8,8 H 16 V 16 H 8 Z"/>
+            </DrawingGroup>
+        </DrawingBrush.Drawing>
+    </DrawingBrush>
+</ResourceDictionary>

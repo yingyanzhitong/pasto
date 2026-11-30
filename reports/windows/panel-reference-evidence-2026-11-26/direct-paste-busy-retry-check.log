@@ -1,0 +1,5 @@
+Immediate success: one attempt.
+Busy then available: asynchronous retry and success after 3 calls.
+Cancellation in the delay: no second commit attempt.
+Non-busy COM failure: no retry.
+Persistent lock: busy HRESULT returned after 1019 ms.

@@ -1,0 +1,20 @@
+Two fine wheel events add to +8 in one submission
+A later wheel event uses the submitted target before layout
+Reverse direction returns from 128 to 64
+Opposite pending input supersedes a previously submitted scroll command
+A zero-net burst leaves the visible offset unchanged
+The start of the viewport clamps further left requests
+The far end clamps further right requests
+Cancellation stops undispatched wheel input
+Prepending a card preserves a scroll target already awaiting layout
+500 inputs in one batch produce one scroll command
+Reproduced a wheel command submitted but not yet visible
+Clearing local state alone still lets the previous scroll take effect
+Taking over replaces the pending command with the current viewport offset
+A selection inside the visible area leaves its position intact
+A new user wheel gesture starts from the retained viewport
+A committed wheel gesture requires no compensating WPF command
+A wheel gesture that has not been submitted is canceled without a scroll command
+A replacement viewport starts with its own wheel target and cancels the old dispatch
+Managed allocation for 20000 wheel events in a single pending batch: 640000 B before, 0 B now.
+The latest wheel target is accumulated without allocating per input while a dispatch is pending

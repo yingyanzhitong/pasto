@@ -1,0 +1,9 @@
+PASS Cached Chrome image uses the preset.
+PASS One new accent is committed when both name and path change.
+PASS Changing only metadata leaves source accent untouched.
+PASS Same image with a new application uses its preset without path work.
+PASS Missing icon restores neutral color.
+PASS Cold icon initially stays neutral.
+PASS Warm replacement cancels the outstanding cold request and retains only its own bitmap.
+PASS New request is held while the decoder works.
+PASS Completed read releases its token owner and still applies the current source preset.

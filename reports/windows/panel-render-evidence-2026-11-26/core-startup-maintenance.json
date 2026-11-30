@@ -1,0 +1,15 @@
+{
+  "environment": "Apple Silicon macOS 26.2, .NET 10.0.14, SQLite, local APFS",
+  "historyItems": 10000,
+  "agedUnreferencedFiles": 4096,
+  "method": "Initialize each isolated copy, start orphan cleanup, immediately request the first history page on the same repository. Time both from the start of cleanup. Each run checks the newest item, the deletion count and retention of a referenced file.",
+  "runs": [
+    { "package": "external-drag-qa baseline", "firstPageMs": 313.1164, "cleanupMs": 313.1191, "removed": 4096 },
+    { "package": "startup-maintenance-qa", "firstPageMs": 17.0386, "cleanupMs": 331.9015, "removed": 4096 },
+    { "package": "startup-maintenance-qa", "firstPageMs": 18.4836, "cleanupMs": 316.6040, "removed": 4096 },
+    { "package": "external-drag-qa baseline", "firstPageMs": 1538.2849, "cleanupMs": 1538.2922, "removed": 4096 },
+    { "package": "external-drag-qa baseline", "firstPageMs": 1239.9630, "cleanupMs": 1239.9661, "removed": 4096 },
+    { "package": "startup-maintenance-qa", "firstPageMs": 17.3203, "cleanupMs": 296.8305, "removed": 4096 }
+  ],
+  "scope": "Repository concurrency only. Windows shortcut registration, first rendered frame, and real input latency are pending. File cleanup times varied across runs."
+}

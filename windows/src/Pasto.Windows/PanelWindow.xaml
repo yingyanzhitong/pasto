@@ -1,0 +1,1033 @@
+<Window x:Class="Pasto.Windows.PanelWindow" x:ClassModifier="internal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:po="http://schemas.microsoft.com/winfx/2006/xaml/presentation/options"
+        xmlns:local="clr-namespace:Pasto.Windows"
+        xmlns:sys="clr-namespace:System;assembly=mscorlib"
+        mc:Ignorable="po"
+        FontFamily="Segoe UI, Microsoft YaHei UI" FontSize="13" Foreground="{DynamicResource PanelTextForeground}">
+    <Window.Resources>
+        <ResourceDictionary>
+        <ResourceDictionary.MergedDictionaries>
+            <ResourceDictionary Source="PanelMenus.xaml"/>
+            <ResourceDictionary Source="PreviewHeaderStyles.xaml"/>
+        </ResourceDictionary.MergedDictionaries>
+        <local:PillRadiusConverter x:Key="PillRadius"/>
+        <CornerRadius x:Key="PanelRadius">26</CornerRadius>
+        <CornerRadius x:Key="CardRadius">16</CornerRadius>
+        <CornerRadius x:Key="GroupTabRadius">14</CornerRadius>
+        <sys:Double x:Key="GroupTabHeight">28</sys:Double>
+        <SolidColorBrush x:Key="ToolbarFocus" Color="#751677F2"/>
+        <SolidColorBrush x:Key="PanelActiveCardOutline" Color="#007AFF" po:Freeze="True"/>
+        <SolidColorBrush x:Key="PanelInactiveCardOutline" Color="#7C7C7C" po:Freeze="True"/>
+        <TranslateTransform x:Key="RegularGroupMarkPosition" X="8" po:Freeze="True"/>
+        <GeometryGroup x:Key="ToolbarEllipsis" po:Freeze="True">
+            <EllipseGeometry Center="1.5,1.5" RadiusX="1.5" RadiusY="1.5"/>
+            <EllipseGeometry Center="7.75,1.5" RadiusX="1.5" RadiusY="1.5"/>
+            <EllipseGeometry Center="14,1.5" RadiusX="1.5" RadiusY="1.5"/>
+        </GeometryGroup>
+        <Style x:Key="SearchSuggestionSecondaryText" TargetType="Run">
+            <Setter Property="Foreground" Value="{DynamicResource PanelSecondaryText}"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding IsSelected, RelativeSource={RelativeSource AncestorType=ListBoxItem}}" Value="True">
+                    <Setter Property="Foreground" Value="#99FFFFFF"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Geometry x:Key="Magnifier">M 10,6 A 4,4 0 1 1 2,6 A 4,4 0 1 1 10,6 M 9,9 L 13,13</Geometry>
+        <DrawingBrush x:Key="UnknownSourceMark" Viewbox="0,0,20,20" ViewboxUnits="Absolute" Opacity="0.9" po:Freeze="True">
+            <DrawingBrush.Drawing>
+                <DrawingGroup>
+                    <GeometryDrawing Brush="Transparent" Geometry="M0,0 H20 V20 H0 Z"/>
+                    <GeometryDrawing Brush="#8E8E93" Geometry="F1 M5.5,6 H7 V4.5 H10.5 V6 H12 A1.5,1.5 0 0 1 13.5,7.5 V14.5 A1.5,1.5 0 0 1 12,16 H5.5 A1.5,1.5 0 0 1 4,14.5 V7.5 A1.5,1.5 0 0 1 5.5,6 Z M9,4 H13.5 L16,6.5 V11 Q16,12 15,12 H9 Q8,12 8,11 V5 Q8,4 9,4 Z"/>
+                    <GeometryDrawing Geometry="M13.4,4.7 V6.6 H15.3">
+                        <GeometryDrawing.Pen><Pen Brush="#D9FFFFFF" Thickness="0.8"/></GeometryDrawing.Pen>
+                    </GeometryDrawing>
+                </DrawingGroup>
+            </DrawingBrush.Drawing>
+        </DrawingBrush>
+        <local:CardAppearanceConverter x:Key="CardAppearance"/>
+        <local:CardShortcutNumberConverter x:Key="CardShortcutNumber"/>
+        <BooleanToVisibilityConverter x:Key="ShortcutHintVisibility"/>
+        <Style x:Key="CardShortcutHints" TargetType="Control">
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="IsHitTestVisible" Value="False"/>
+            <Setter Property="HorizontalAlignment" Value="Right"/>
+            <Setter Property="VerticalAlignment" Value="Bottom"/>
+            <Setter Property="Margin" Value="0,0,8,8"/>
+            <Setter Property="Background" Value="{DynamicResource PanelShortcutHintBackground}"/>
+            <Setter Property="Foreground" Value="{DynamicResource PanelShortcutHintForeground}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Control">
+                        <Border x:Name="ShortcutBadge" Height="19" Padding="4,0" CornerRadius="4"
+                                Background="{TemplateBinding Background}">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Path x:Name="PlainTextHint" Width="12" Height="12" Opacity="0.65"
+                                      Stroke="{TemplateBinding Foreground}" StrokeThickness="1" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                      Data="M 0.6,1.5 H 11.4 M 0.6,4.5 H 8 M 0.6,7.5 H 11.4 M 0.6,10.5 H 8"
+                                      Visibility="{Binding ShowPlainTextHints, RelativeSource={RelativeSource AncestorType=local:PanelWindow}, Converter={StaticResource ShortcutHintVisibility}}"/>
+                                <TextBlock x:Name="QuickPasteNumber" FontSize="13" Foreground="{TemplateBinding Foreground}"
+                                           VerticalAlignment="Center" Margin="4,0,0,0">
+                                    <TextBlock.Text>
+                                        <MultiBinding Converter="{StaticResource CardShortcutNumber}">
+                                            <Binding Path="ShowQuickPasteHints" RelativeSource="{RelativeSource AncestorType=local:PanelWindow}"/>
+                                            <Binding Path="CardPageStart" RelativeSource="{RelativeSource AncestorType=local:PanelWindow}"/>
+                                            <Binding Path="(ItemsControl.AlternationIndex)" RelativeSource="{RelativeSource AncestorType=ListBoxItem}"/>
+                                        </MultiBinding>
+                                    </TextBlock.Text>
+                                </TextBlock>
+                            </StackPanel>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger SourceName="QuickPasteNumber" Property="Text" Value="">
+                                <Setter TargetName="QuickPasteNumber" Property="Visibility" Value="Collapsed"/>
+                            </Trigger>
+                            <Trigger SourceName="PlainTextHint" Property="Visibility" Value="Collapsed">
+                                <Setter TargetName="QuickPasteNumber" Property="Margin" Value="0"/>
+                            </Trigger>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition SourceName="PlainTextHint" Property="Visibility" Value="Collapsed"/>
+                                    <Condition SourceName="QuickPasteNumber" Property="Text" Value=""/>
+                                </MultiTrigger.Conditions>
+                                <Setter TargetName="ShortcutBadge" Property="Visibility" Value="Collapsed"/>
+                            </MultiTrigger>
+                            <DataTrigger Binding="{Binding IsEditingCardTitle, RelativeSource={RelativeSource AncestorType=local:PanelWindow}}" Value="True">
+                                <Setter TargetName="ShortcutBadge" Property="Visibility" Value="Collapsed"/>
+                            </DataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}, Converter={StaticResource CardAppearance}, ConverterParameter=ShortcutHintTone}" Value="Light">
+                    <Setter Property="Background" Value="White"/>
+                    <Setter Property="Foreground" Value="#80000000"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Tag, RelativeSource={RelativeSource Self}, Converter={StaticResource CardAppearance}, ConverterParameter=ShortcutHintTone}" Value="Dark">
+                    <Setter Property="Background" Value="#141414"/>
+                    <Setter Property="Foreground" Value="#8CFFFFFF"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="ToolbarButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource PanelControlForeground}"/>
+            <Setter Property="Width" Value="32"/>
+            <Setter Property="Height" Value="32"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid Background="Transparent">
+                            <Border x:Name="Surface" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}"
+                                    CornerRadius="{Binding ActualHeight, RelativeSource={RelativeSource TemplatedParent}, Converter={StaticResource PillRadius}}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <Border x:Name="FocusRing" Visibility="Collapsed" BorderBrush="{StaticResource ToolbarFocus}"
+                                    BorderThickness="2" Margin="-2" IsHitTestVisible="False"
+                                    CornerRadius="{Binding ActualHeight, RelativeSource={RelativeSource Self}, Converter={StaticResource PillRadius}}"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Surface" Property="Background" Value="{DynamicResource ToolbarHover}"/>
+                            </Trigger>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="Selector.IsSelected" Value="True"/>
+                                    <Condition Property="local:PanelWindow.CompactGroupTabs" Value="False"/>
+                                </MultiTrigger.Conditions>
+                                <Setter TargetName="Surface" Property="Background" Value="{DynamicResource ToolbarTint}"/>
+                            </MultiTrigger>
+                            <Trigger Property="local:PanelWindow.IsTabDropTarget" Value="True">
+                                <Setter TargetName="Surface" Property="Background" Value="{DynamicResource ToolbarTint}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Surface" Property="Background" Value="{DynamicResource ToolbarPressed}"/>
+                            </Trigger>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="IsKeyboardFocused" Value="True"/>
+                                    <Condition Property="IsPressed" Value="False"/>
+                                </MultiTrigger.Conditions>
+                                <Setter TargetName="FocusRing" Property="Visibility" Value="Visible"/>
+                            </MultiTrigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Surface" Property="Opacity" Value="0.4"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="GroupTab" TargetType="Button" BasedOn="{StaticResource ToolbarButton}">
+            <Setter Property="Width" Value="Auto"/>
+            <Setter Property="Height" Value="{StaticResource GroupTabHeight}"/>
+            <Setter Property="Padding" Value="8,0"/>
+            <Setter Property="FontWeight" Value="Normal"/>
+            <Style.Triggers>
+                <Trigger Property="local:PanelWindow.CompactGroupTabs" Value="True">
+                    <Setter Property="Focusable" Value="False"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="HistoryGroupTab" TargetType="Button" BasedOn="{StaticResource GroupTab}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Path=(AutomationProperties.Name), RelativeSource={RelativeSource Self}}" Value="剪贴板">
+                    <Setter Property="Width" Value="78"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="HistoryTabIcon" TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Segoe MDL2 Assets"/>
+            <Setter Property="Text" Value="&#xE81C;"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+        </Style>
+        <Style x:Key="GroupTabName" TargetType="TextBlock">
+            <Setter Property="Margin" Value="4,0,0,0"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="Opacity" Value="{Binding Path=(local:PanelWindow.GroupTabTitleOpacity), RelativeSource={RelativeSource Self}}"/>
+            <Style.Triggers>
+                <Trigger Property="local:PanelWindow.GroupTabTitleOpacity" Value="0">
+                    <Setter Property="Visibility" Value="Hidden"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="SearchControl" TargetType="Button" BasedOn="{StaticResource ToolbarButton}">
+            <Setter Property="Width" Value="24"/>
+            <Setter Property="Height" Value="24"/>
+        </Style>
+        <Style x:Key="FilterChoiceButton" TargetType="Button" BasedOn="{StaticResource ToolbarButton}">
+            <Setter Property="Width" Value="Auto"/>
+            <Setter Property="Height" Value="28"/>
+            <Setter Property="Margin" Value="4"/>
+            <Setter Property="Padding" Value="10,0"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="ChoiceSurface" CornerRadius="14" Background="{DynamicResource FilterChoiceBrush}"
+                                BorderBrush="Transparent" BorderThickness="2" Padding="{TemplateBinding Padding}" ClipToBounds="True">
+                            <ContentPresenter HorizontalAlignment="Left" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="Selector.IsSelected" Value="True">
+                                <Setter TargetName="ChoiceSurface" Property="Background" Value="#0877E9"/>
+                                <Setter Property="Foreground" Value="White"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="ChoiceSurface" Property="Opacity" Value="0.78"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="ChoiceSurface" Property="BorderBrush" Value="{StaticResource ToolbarFocus}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="AppliedFilterButton" TargetType="Button" BasedOn="{StaticResource ToolbarButton}">
+            <Setter Property="Width" Value="Auto"/>
+            <Setter Property="Height" Value="22"/>
+            <Setter Property="Margin" Value="0,0,4,0"/>
+            <Setter Property="Padding" Value="6,0"/>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="Background" Value="{DynamicResource ToolbarTint}"/>
+        </Style>
+        <Style x:Key="GroupNameField" TargetType="TextBox">
+            <Setter Property="Foreground" Value="{DynamicResource PanelTextForeground}"/>
+            <Setter Property="CaretBrush" Value="{DynamicResource PanelTextForeground}"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="MinWidth" Value="42"/>
+            <Setter Property="MaxWidth" Value="200"/>
+            <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" Focusable="False"/>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style x:Key="ConfirmationButton" TargetType="Button" BasedOn="{StaticResource ToolbarButton}">
+            <Setter Property="Width" Value="Auto"/>
+            <Setter Property="Height" Value="24"/>
+            <Setter Property="Padding" Value="12,0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <Border x:Name="ActionSurface" Background="{TemplateBinding Background}" CornerRadius="12"
+                                    Padding="{TemplateBinding Padding}">
+                                <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                            </Border>
+                            <Border x:Name="Feedback" CornerRadius="12" IsHitTestVisible="False"/>
+                            <Border x:Name="ActionFocus" Visibility="Collapsed" CornerRadius="14" BorderThickness="2"
+                                    Margin="-2" BorderBrush="{StaticResource ToolbarFocus}" IsHitTestVisible="False"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Feedback" Property="Background" Value="{DynamicResource ToolbarHover}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Feedback" Property="Background" Value="{DynamicResource ToolbarPressed}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="ActionFocus" Property="Visibility" Value="Visible"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Tag, ElementName=DeleteConfirmation}" Value="History">
+                    <Setter Property="Width" Value="110"/>
+                    <Setter Property="Height" Value="28"/>
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style TargetType="ToolTip">
+            <Setter Property="Foreground" Value="{DynamicResource PanelControlForeground}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ToolTip">
+                        <Border CornerRadius="6" Background="{DynamicResource PanelHintBackground}" BorderBrush="{DynamicResource PanelHintOutline}" BorderThickness="1" Padding="7,4">
+                            <ContentPresenter/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="ScrollBar">
+            <Setter Property="Height" Value="8"/>
+            <Setter Property="Opacity" Value="0"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ScrollBar">
+                        <Track x:Name="PART_Track" Orientation="Horizontal" IsDirectionReversed="False">
+                            <Track.DecreaseRepeatButton>
+                                <RepeatButton Command="{x:Static ScrollBar.PageLeftCommand}" Opacity="0" Focusable="False"/>
+                            </Track.DecreaseRepeatButton>
+                            <Track.Thumb>
+                                <Thumb MinWidth="24">
+                                    <Thumb.Template>
+                                        <ControlTemplate TargetType="Thumb">
+                                            <Border Background="{DynamicResource PanelScrollThumb}" CornerRadius="3" Margin="0,1"/>
+                                        </ControlTemplate>
+                                    </Thumb.Template>
+                                </Thumb>
+                            </Track.Thumb>
+                            <Track.IncreaseRepeatButton>
+                                <RepeatButton Command="{x:Static ScrollBar.PageRightCommand}" Opacity="0" Focusable="False"/>
+                            </Track.IncreaseRepeatButton>
+                        </Track>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Opacity" Value="1"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+        <Style TargetType="ListBoxItem">
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="0,4,16,4"/>
+            <Setter Property="VerticalAlignment" Value="Top"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+            <Setter Property="VerticalContentAlignment" Value="Stretch"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Grid x:Name="CardShadowSurface" Background="{x:Static local:CardShadow.Brush}">
+                            <local:CardOutline x:Name="Selection" CornerRadius="20" BorderBrush="Transparent" BorderThickness="4">
+                                <ContentPresenter x:Name="CardPresenter"/>
+                            </local:CardOutline>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="Selection" Property="BorderBrush" Value="{StaticResource PanelActiveCardOutline}"/>
+                            </Trigger>
+                            <MultiTrigger>
+                                <MultiTrigger.Conditions>
+                                    <Condition Property="IsSelected" Value="True"/>
+                                    <Condition Property="Selector.IsSelectionActive" Value="False"/>
+                                </MultiTrigger.Conditions>
+                                <Setter TargetName="Selection" Property="BorderBrush" Value="{StaticResource PanelInactiveCardOutline}"/>
+                            </MultiTrigger>
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding IsSelected, RelativeSource={RelativeSource TemplatedParent}}" Value="True"/>
+                                    <Condition Binding="{Binding IsEditingCardTitle, RelativeSource={RelativeSource AncestorType=local:PanelWindow}}" Value="True"/>
+                                </MultiDataTrigger.Conditions>
+                                <Setter TargetName="Selection" Property="BorderBrush" Value="{StaticResource PanelInactiveCardOutline}"/>
+                            </MultiDataTrigger>
+                            <MultiDataTrigger>
+                                <MultiDataTrigger.Conditions>
+                                    <Condition Binding="{Binding IsSelected, RelativeSource={RelativeSource TemplatedParent}}" Value="True"/>
+                                    <Condition Binding="{Binding IsConfirmingCardDeletion, RelativeSource={RelativeSource AncestorType=local:PanelWindow}}" Value="True"/>
+                                </MultiDataTrigger.Conditions>
+                                <Setter TargetName="Selection" Property="BorderBrush" Value="{StaticResource PanelActiveCardOutline}"/>
+                            </MultiDataTrigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <DataTemplate x:Key="TextCardBody">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition x:Name="TextFooterRow" Height="26"/>
+                </Grid.RowDefinitions>
+                <Border Grid.RowSpan="2" Background="{Binding SurfaceBrush, ElementName=PreviewText}" IsHitTestVisible="False"/>
+                <Grid x:Name="TextBody" Margin="12,10,12,0" ClipToBounds="True">
+                    <local:RichTextCardBody x:Name="PreviewText" Entry="{Binding}" Foreground="{DynamicResource PanelTextForeground}"
+                                            FontSize="14" TextWrapping="Wrap" TextTrimming="CharacterEllipsis" VerticalAlignment="Top"/>
+                    <Border x:Name="TextFade" Height="16" VerticalAlignment="Bottom" Visibility="Collapsed" IsHitTestVisible="False">
+                        <Border.Background>
+                            <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                                <GradientStop Color="{DynamicResource PanelCardFadeStart}" Offset="0"/>
+                                <GradientStop Color="{DynamicResource PanelCardColor}" Offset="1"/>
+                            </LinearGradientBrush>
+                        </Border.Background>
+                    </Border>
+                </Grid>
+                <TextBlock x:Name="CardDetail" Grid.Row="1" Text="{Binding FooterText, ElementName=PreviewText}"
+                           Foreground="{DynamicResource PanelDetailText}" FontSize="12" HorizontalAlignment="Center"
+                           VerticalAlignment="Center" Margin="10,0" TextTrimming="CharacterEllipsis"/>
+                <Control Grid.RowSpan="2" Style="{StaticResource CardShortcutHints}" Tag="{Binding SurfaceBrush, ElementName=PreviewText}"/>
+            </Grid>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding HasAuthoredSurface, ElementName=PreviewText}" Value="True">
+                    <Setter TargetName="TextFade" Property="Background" Value="{Binding FadeBrush, ElementName=PreviewText}"/>
+                    <Setter TargetName="CardDetail" Property="Foreground" Value="{Binding DetailBrush, ElementName=PreviewText}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Kind}" Value="Text">
+                    <Setter TargetName="TextFade" Property="Visibility" Value="Visible"/>
+                    <Setter TargetName="TextFade" Property="Height" Value="32"/>
+                    <Setter TargetName="PreviewText" Property="TextTrimming" Value="None"/>
+                    <Setter TargetName="TextFooterRow" Property="Height" Value="18"/>
+                    <Setter TargetName="CardDetail" Property="Grid.Row" Value="0"/>
+                    <Setter TargetName="CardDetail" Property="Grid.RowSpan" Value="2"/>
+                    <Setter TargetName="CardDetail" Property="VerticalAlignment" Value="Bottom"/>
+                    <Setter TargetName="CardDetail" Property="Margin" Value="10,0,10,10"/>
+                </DataTrigger>
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding Kind}" Value="Text"/>
+                        <Condition Binding="{Binding CardSide, RelativeSource={RelativeSource AncestorType=local:PanelWindow}, Converter={StaticResource CardAppearance}, ConverterParameter=Compact}" Value="True"/>
+                    </MultiDataTrigger.Conditions>
+                    <Setter TargetName="TextBody" Property="Margin" Value="12,0,12,0"/>
+                    <Setter TargetName="TextFooterRow" Property="Height" Value="0"/>
+                    <Setter TargetName="CardDetail" Property="Visibility" Value="Collapsed"/>
+                </MultiDataTrigger>
+                <DataTrigger Binding="{Binding Kind}" Value="Link">
+                    <Setter TargetName="PreviewText" Property="Foreground" Value="{DynamicResource PanelLinkPlainText}"/>
+                    <Setter TargetName="PreviewText" Property="ToolTip" Value="{Binding Preview}"/>
+                    <Setter TargetName="TextBody" Property="Margin" Value="12,10,12,10"/>
+                    <Setter TargetName="TextFooterRow" Property="Height" Value="0"/>
+                    <Setter TargetName="CardDetail" Property="Visibility" Value="Collapsed"/>
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+        <DataTemplate x:Key="LinkCardBody">
+            <Grid ClipToBounds="True">
+                <Grid.RowDefinitions>
+                    <RowDefinition x:Name="LinkThumbnailRow" Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Border x:Name="LinkThumbnail">
+                    <Border.Background>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="{DynamicResource PanelLinkGradientStart}" Offset="0"/>
+                            <GradientStop Color="{DynamicResource PanelLinkGradientEnd}" Offset="1"/>
+                        </LinearGradientBrush>
+                    </Border.Background>
+                    <Grid>
+                        <Viewbox x:Name="LinkCompassPlacement" Width="42" Height="42" HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <local:LinkCompassGlyph/>
+                        </Viewbox>
+                        <local:LinkArtworkView x:Name="LinkArtwork" Entry="{Binding}" RenderOptions.BitmapScalingMode="HighQuality"/>
+                    </Grid>
+                </Border>
+                <Border Grid.Row="1" Background="{DynamicResource PanelLinkCaptionSurface}">
+                    <StackPanel Margin="12,10" ToolTip="{Binding LinkAddress}">
+                        <local:SavedLinkNameLabel x:Name="LinkName" Entry="{Binding}" Margin="0,0,0,3" FontSize="13" FontWeight="SemiBold"
+                                                  Foreground="{DynamicResource PanelTextForeground}" MaxHeight="16" LineHeight="16"
+                                                  LineStackingStrategy="BlockLineHeight" TextWrapping="Wrap" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock x:Name="LinkDomain" Text="{Binding Converter={StaticResource CardAppearance}, ConverterParameter=LinkCaption}"
+                                   Foreground="{DynamicResource PanelLinkText}" FontSize="13" LineHeight="16" LineStackingStrategy="BlockLineHeight"
+                                   TextWrapping="Wrap" MaxHeight="32" TextTrimming="CharacterEllipsis"/>
+                    </StackPanel>
+                </Border>
+            </Grid>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding Visibility, ElementName=LinkName}" Value="Visible">
+                    <Setter TargetName="LinkDomain" Property="MaxHeight" Value="16"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding HasImage, ElementName=LinkArtwork}" Value="True">
+                    <Setter TargetName="LinkCompassPlacement" Property="Visibility" Value="Collapsed"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding CardSide, RelativeSource={RelativeSource AncestorType=local:PanelWindow}, Converter={StaticResource CardAppearance}, ConverterParameter=Compact}" Value="True">
+                    <Setter TargetName="LinkCompassPlacement" Property="Margin" Value="0,10,0,0"/>
+                    <Setter TargetName="LinkArtwork" Property="Compact" Value="True"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding ShowLinkPreviews, RelativeSource={RelativeSource AncestorType=local:PanelWindow}}" Value="False">
+                    <Setter TargetName="LinkThumbnailRow" Property="Height" Value="0"/>
+                    <Setter TargetName="LinkThumbnail" Property="Visibility" Value="Collapsed"/>
+                    <Setter TargetName="LinkName" Property="MaxHeight" Value="48"/>
+                    <Setter TargetName="LinkDomain" Property="Text" Value="{Binding LinkAddress}"/>
+                    <Setter TargetName="LinkDomain" Property="MaxHeight" Value="Infinity"/>
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+        <DataTemplate x:Key="ImageCardBody">
+            <Border x:Name="ImageBody" Background="{DynamicResource Checkerboard}">
+                <Grid>
+                    <local:CardThumbnailView Path="{Binding ThumbnailPath}" ClipToBounds="True"
+                                             RenderOptions.BitmapScalingMode="HighQuality"/>
+                    <Border x:Name="SizeBadge" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="0,0,0,8" Height="19" Padding="4,0" Background="{DynamicResource PanelImageBadge}" CornerRadius="4">
+                        <TextBlock x:Name="ImageSizeText" Text="{Binding Converter={StaticResource CardAppearance}, ConverterParameter=ImageSize}" Foreground="{DynamicResource PanelImageBadgeText}" FontSize="12" VerticalAlignment="Center"/>
+                    </Border>
+                </Grid>
+            </Border>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding Text, ElementName=ImageSizeText}" Value="">
+                    <Setter TargetName="SizeBadge" Property="Visibility" Value="Collapsed"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding CardSide, RelativeSource={RelativeSource AncestorType=local:PanelWindow}, Converter={StaticResource CardAppearance}, ConverterParameter=Compact}" Value="True">
+                    <Setter TargetName="SizeBadge" Property="Visibility" Value="Collapsed"/>
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+        <DataTemplate x:Key="FileCardBody">
+            <Grid Margin="12,10">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+                <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Center" VerticalAlignment="Bottom"
+                         Margin="0,0,0,12" IsHitTestVisible="False">
+                    <local:FileCardPreview x:Name="FilePreview" Entry="{Binding}"/>
+                </Viewbox>
+                <local:FileCardCaption Grid.Row="1" Entry="{Binding}" Foreground="{DynamicResource PanelDetailText}"
+                                       FontSize="12" ClipToBounds="True"/>
+            </Grid>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding CardSide, RelativeSource={RelativeSource AncestorType=local:PanelWindow}, Converter={StaticResource CardAppearance}, ConverterParameter=Compact}" Value="True">
+                    <Setter TargetName="FilePreview" Property="PdfThumbnailSize" Value="42"/>
+                    <Setter TargetName="FilePreview" Property="DocumentIconSize" Value="55"/>
+                </DataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+        <DataTemplate x:Key="ColorCardBody">
+            <Border x:Name="ColorSwatch" Background="{Binding ColorRgb, Converter={StaticResource CardAppearance}, ConverterParameter=Swatch}">
+                <TextBlock x:Name="ColorCode" Text="{Binding ColorRgb, Converter={StaticResource CardAppearance}, ConverterParameter=SwatchCode}"
+                           Foreground="{Binding ColorRgb, Converter={StaticResource CardAppearance}, ConverterParameter=SwatchText}"
+                           FontFamily="Consolas" FontSize="18" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+        </DataTemplate>
+        <DataTemplate x:Key="ClipboardCard">
+            <Grid DataContext="{Binding Entry}"
+                  Width="{Binding CardSide, RelativeSource={RelativeSource AncestorType=local:PanelWindow}}"
+                  Height="{Binding CardSide, RelativeSource={RelativeSource AncestorType=local:PanelWindow}}">
+                <local:ClippedBorder x:Name="CardSurface" CornerRadius="{StaticResource CardRadius}" Background="{DynamicResource PanelCardSurface}"
+                                     UseContinuousCorners="True">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <Border x:Name="CardHeader" Panel.ZIndex="1" Background="{Binding Accent, ElementName=SourceIcon, FallbackValue=#8E8E93}"
+                                Height="{Binding CardSide, RelativeSource={RelativeSource AncestorType=local:PanelWindow}, Converter={StaticResource CardAppearance}, ConverterParameter=HeaderHeight, FallbackValue=48}"
+                                ToolTip="{Binding Source, Converter={StaticResource CardAppearance}, ConverterParameter=SourceName}">
+                            <Grid Margin="12,0,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel x:Name="CardHeaderLabels" VerticalAlignment="Center">
+                                    <Grid>
+                                        <TextBlock x:Name="CardTitle" Text="{Binding DisplayTitle}" Foreground="White" FontSize="15" FontWeight="Medium" TextTrimming="CharacterEllipsis"/>
+                                    </Grid>
+                                    <local:CardDateLabel x:Name="CardTime" Entry="{Binding}" Foreground="#CCFFFFFF" FontSize="12"
+                                                         IsCompact="{Binding CardSide, RelativeSource={RelativeSource AncestorType=local:PanelWindow}, Converter={StaticResource CardAppearance}, ConverterParameter=Compact}"/>
+                                </StackPanel>
+                                <Border x:Name="CardSource" Grid.Column="1" VerticalAlignment="Center"
+                                        Width="{Binding CardSide, RelativeSource={RelativeSource AncestorType=local:PanelWindow}, Converter={StaticResource CardAppearance}, ConverterParameter=SourceIconWidth, FallbackValue=62}">
+                                    <local:SourceIconView x:Name="SourceIcon" Entry="{Binding}" ClipToBounds="True"
+                                                          Height="{Binding Height, ElementName=CardHeader, FallbackValue=48}"
+                                                          RenderOptions.BitmapScalingMode="HighQuality"/>
+                                </Border>
+                                <Grid x:Name="CardGroupMarkSlot" Grid.Column="1" Width="12" Height="12"
+                                      Visibility="Collapsed" VerticalAlignment="Center" ClipToBounds="True">
+                                    <Ellipse x:Name="CardGroupMark" Width="12" Height="12" HorizontalAlignment="Right"
+                                             Fill="{Binding Converter={StaticResource CardAppearance}, ConverterParameter=GroupColor}"
+                                             Stroke="{Binding Converter={StaticResource CardAppearance}, ConverterParameter=GroupMarkStroke}"
+                                             StrokeThickness="0.6" RenderTransform="{StaticResource RegularGroupMarkPosition}"/>
+                                </Grid>
+                            </Grid>
+                        </Border>
+                        <ContentPresenter x:Name="CardBody" Grid.Row="1" Content="{Binding}"
+                                          ContentTemplate="{StaticResource TextCardBody}"/>
+                    </Grid>
+                </local:ClippedBorder>
+                <Control x:Name="MediaShortcutHints" Style="{StaticResource CardShortcutHints}" Tag="{Binding ColorRgb}"/>
+            </Grid>
+            <DataTemplate.Triggers>
+                <DataTrigger Binding="{Binding ContentTemplate, ElementName=CardBody}" Value="{StaticResource TextCardBody}">
+                    <Setter TargetName="MediaShortcutHints" Property="Visibility" Value="Collapsed"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Entry.HasGroup}" Value="True">
+                    <Setter TargetName="CardHeader" Property="Background"
+                            Value="{Binding Converter={StaticResource CardAppearance}, ConverterParameter=GroupColor}"/>
+                    <Setter TargetName="CardSource" Property="Visibility" Value="Collapsed"/>
+                    <Setter TargetName="CardGroupMarkSlot" Property="Visibility" Value="Visible"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding CardSide, RelativeSource={RelativeSource AncestorType=local:PanelWindow}, Converter={StaticResource CardAppearance}, ConverterParameter=Compact}" Value="True">
+                    <Setter TargetName="CardHeader" Property="Background" Value="Transparent"/>
+                    <Setter TargetName="CardHeaderLabels" Property="Orientation" Value="Horizontal"/>
+                    <Setter TargetName="CardTitle" Property="Foreground" Value="{DynamicResource PanelControlForeground}"/>
+                    <Setter TargetName="CardTitle" Property="FontSize" Value="13"/>
+                    <Setter TargetName="CardTitle" Property="FontWeight" Value="SemiBold"/>
+                    <Setter TargetName="CardTitle" Property="MaxWidth"
+                            Value="{Binding CardSide, RelativeSource={RelativeSource AncestorType=local:PanelWindow}, Converter={StaticResource CardAppearance}, ConverterParameter=CompactTitleWidth}"/>
+                    <Setter TargetName="CardTime" Property="Foreground" Value="{DynamicResource PanelCompactTimestamp}"/>
+                    <Setter TargetName="CardTime" Property="Margin" Value="4,0,0,0"/>
+                    <Setter TargetName="CardTime" Property="VerticalAlignment" Value="Center"/>
+                    <Setter TargetName="CardSource" Property="Width" Value="20"/>
+                    <Setter TargetName="CardSource" Property="Height" Value="20"/>
+                    <Setter TargetName="CardSource" Property="Margin" Value="2,0,8,0"/>
+                    <Setter TargetName="SourceIcon" Property="Height" Value="20"/>
+                    <Setter TargetName="SourceIcon" Property="Opacity" Value="0.9"/>
+                    <Setter TargetName="CardGroupMarkSlot" Property="Width" Value="30"/>
+                    <Setter TargetName="CardGroupMark" Property="Margin" Value="0,0,12,0"/>
+                    <Setter TargetName="CardGroupMark" Property="RenderTransform" Value="{x:Static Transform.Identity}"/>
+                </DataTrigger>
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding Entry, Converter={StaticResource CardAppearance}, ConverterParameter=UnknownSource}" Value="True"/>
+                        <Condition Binding="{Binding CardSide, RelativeSource={RelativeSource AncestorType=local:PanelWindow}, Converter={StaticResource CardAppearance}, ConverterParameter=Compact}" Value="True"/>
+                    </MultiDataTrigger.Conditions>
+                    <Setter TargetName="CardSource" Property="Background" Value="{StaticResource UnknownSourceMark}"/>
+                </MultiDataTrigger>
+                <DataTrigger Binding="{Binding Entry.Kind}" Value="Link">
+                    <Setter TargetName="CardBody" Property="ContentTemplate" Value="{StaticResource LinkCardBody}"/>
+                </DataTrigger>
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding Entry.Kind}" Value="Link"/>
+                        <Condition Binding="{Binding ShowLinkPreviews, RelativeSource={RelativeSource AncestorType=local:PanelWindow}}" Value="True"/>
+                        <Condition Binding="{Binding CardSide, RelativeSource={RelativeSource AncestorType=local:PanelWindow}, Converter={StaticResource CardAppearance}, ConverterParameter=Compact}" Value="True"/>
+                    </MultiDataTrigger.Conditions>
+                    <Setter TargetName="CardBody" Property="Grid.Row" Value="0"/>
+                    <Setter TargetName="CardBody" Property="Grid.RowSpan" Value="2"/>
+                </MultiDataTrigger>
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding Entry.Kind}" Value="Link"/>
+                        <Condition Binding="{Binding ShowLinkPreviews, RelativeSource={RelativeSource AncestorType=local:PanelWindow}}" Value="True"/>
+                        <Condition Binding="{Binding CardSide, RelativeSource={RelativeSource AncestorType=local:PanelWindow}, Converter={StaticResource CardAppearance}, ConverterParameter=Compact}" Value="True"/>
+                        <Condition Binding="{Binding Path=(local:LinkArtworkView.CardArtwork).HasCover, ElementName=CardBody}" Value="True"/>
+                    </MultiDataTrigger.Conditions>
+                    <Setter TargetName="CardTitle" Property="Foreground" Value="#D9FFFFFF"/>
+                    <Setter TargetName="CardTime" Property="Foreground" Value="#8CFFFFFF"/>
+                </MultiDataTrigger>
+                <DataTrigger Binding="{Binding Entry.Kind}" Value="Files">
+                    <Setter TargetName="CardBody" Property="ContentTemplate" Value="{StaticResource FileCardBody}"/>
+                </DataTrigger>
+                <DataTrigger Binding="{Binding Entry.Kind}" Value="Color">
+                    <Setter TargetName="CardBody" Property="ContentTemplate" Value="{StaticResource ColorCardBody}"/>
+                </DataTrigger>
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding Entry.Kind}" Value="Color"/>
+                        <Condition Binding="{Binding CardSide, RelativeSource={RelativeSource AncestorType=local:PanelWindow}, Converter={StaticResource CardAppearance}, ConverterParameter=Compact}" Value="True"/>
+                    </MultiDataTrigger.Conditions>
+                    <Setter TargetName="CardBody" Property="Grid.Row" Value="0"/>
+                    <Setter TargetName="CardBody" Property="Grid.RowSpan" Value="2"/>
+                    <Setter TargetName="CardTitle" Property="Foreground" Value="{Binding ColorRgb, Converter={StaticResource CardAppearance}, ConverterParameter=SwatchText}"/>
+                    <Setter TargetName="CardTime" Property="Foreground" Value="{Binding ColorRgb, Converter={StaticResource CardAppearance}, ConverterParameter=SwatchText}"/>
+                </MultiDataTrigger>
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding Entry.Kind}" Value="Image"/>
+                        <Condition Binding="{Binding Entry.HasThumbnail}" Value="True"/>
+                    </MultiDataTrigger.Conditions>
+                    <Setter TargetName="CardBody" Property="ContentTemplate" Value="{StaticResource ImageCardBody}"/>
+                </MultiDataTrigger>
+                <MultiDataTrigger>
+                    <MultiDataTrigger.Conditions>
+                        <Condition Binding="{Binding Entry.Kind}" Value="Image"/>
+                        <Condition Binding="{Binding Entry.HasThumbnail}" Value="True"/>
+                        <Condition Binding="{Binding CardSide, RelativeSource={RelativeSource AncestorType=local:PanelWindow}, Converter={StaticResource CardAppearance}, ConverterParameter=Compact}" Value="True"/>
+                    </MultiDataTrigger.Conditions>
+                    <Setter TargetName="CardBody" Property="Grid.Row" Value="0"/>
+                    <Setter TargetName="CardBody" Property="Grid.RowSpan" Value="2"/>
+                    <Setter TargetName="CardTitle" Property="Foreground" Value="#D9FFFFFF"/>
+                    <Setter TargetName="CardTime" Property="Foreground" Value="#8CFFFFFF"/>
+                </MultiDataTrigger>
+            </DataTemplate.Triggers>
+        </DataTemplate>
+        </ResourceDictionary>
+    </Window.Resources>
+    <local:ClippedBorder x:Name="PanelSurface" CornerRadius="{StaticResource PanelRadius}" UseContinuousCorners="True">
+    <Grid>
+        <Border x:Name="PanelBackground"/>
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="60"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+            <Grid Margin="16,0">
+                <StackPanel x:Name="HistoryToolbar" HorizontalAlignment="Center" VerticalAlignment="Center" Orientation="Horizontal">
+                    <Canvas x:Name="SearchToolbarSlot" Width="67" Height="32" VerticalAlignment="Center">
+                        <Button x:Name="SearchButton" Style="{StaticResource ToolbarButton}" ToolTip="搜索复制记录 · Ctrl+F" AutomationProperties.Name="搜索复制记录">
+                            <Path Data="{StaticResource Magnifier}" Stroke="{DynamicResource PanelControlForeground}" StrokeThickness="1.6" Width="17" Height="17" Stretch="Uniform"/>
+                        </Button>
+                        <Grid x:Name="SearchToolbar" Visibility="Collapsed" Width="400" Height="32" VerticalAlignment="Center">
+                            <Border x:Name="SearchChrome" CornerRadius="16" Background="{DynamicResource ToolbarTint}"/>
+                            <Border x:Name="SearchFocusRing" CornerRadius="19" BorderThickness="3" Margin="-3" IsHitTestVisible="False">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Visibility" Value="Collapsed"/>
+                                        <Setter Property="BorderBrush" Value="{StaticResource ToolbarFocus}"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsKeyboardFocusWithin, ElementName=_search}" Value="True">
+                                                <Setter Property="Visibility" Value="Visible"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                            </Border>
+                            <Grid Margin="8,0,4,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="18"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="25"/>
+                                </Grid.ColumnDefinitions>
+                                <Path Data="{StaticResource Magnifier}" Stroke="{DynamicResource PanelSearchGlyph}" StrokeThickness="1.4" VerticalAlignment="Center"/>
+                                <ScrollViewer x:Name="SearchFilterChipViewport" Grid.Column="1" Visibility="Collapsed" Focusable="False"
+                                              HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" VerticalAlignment="Center">
+                                    <StackPanel x:Name="SearchFilterChips" Orientation="Horizontal"/>
+                                </ScrollViewer>
+                                <TextBox x:Name="_search" Grid.Column="2" Padding="0" FontSize="14" Background="Transparent"
+                                         Foreground="{DynamicResource PanelTextForeground}" CaretBrush="{DynamicResource PanelTextForeground}"
+                                         VerticalContentAlignment="Center" AutomationProperties.Name="搜索">
+                                    <TextBox.Template>
+                                        <ControlTemplate TargetType="TextBox">
+                                            <Grid Background="Transparent">
+                                                <TextBlock x:Name="Placeholder" Visibility="Collapsed" Text="搜索" Foreground="{DynamicResource PanelSecondaryText}"
+                                                           VerticalAlignment="Center" IsHitTestVisible="False"/>
+                                                <ScrollViewer x:Name="PART_ContentHost" VerticalAlignment="Center" Focusable="False"/>
+                                            </Grid>
+                                            <ControlTemplate.Triggers>
+                                                <Trigger Property="Text" Value="">
+                                                    <Setter TargetName="Placeholder" Property="Visibility" Value="Visible"/>
+                                                </Trigger>
+                                            </ControlTemplate.Triggers>
+                                        </ControlTemplate>
+                                    </TextBox.Template>
+                                </TextBox>
+                                <Button x:Name="ClearSearchButton" Grid.Column="3" Visibility="Collapsed" Style="{StaticResource SearchControl}"
+                                        Focusable="False" ToolTip="清除搜索" AutomationProperties.Name="清除搜索">
+                                    <Grid Width="14" Height="14">
+                                        <Ellipse Fill="{DynamicResource PanelClearGlyph}"/>
+                                        <Path Data="M 4,4 L 10,10 M 10,4 L 4,10" Stroke="{DynamicResource PanelClearMark}" StrokeThickness="1.2"/>
+                                    </Grid>
+                                </Button>
+                                <Button x:Name="SearchFilterButton" Grid.Column="4" Style="{StaticResource SearchControl}" Focusable="False"
+                                        ToolTip="筛选" AutomationProperties.Name="筛选">
+                                    <Path Data="M 0,2 H 14 M 2,6 H 12 M 5,10 H 9" Stroke="{DynamicResource PanelFilterGlyph}" StrokeThickness="1.4"/>
+                                </Button>
+                                <Popup x:Name="SearchFilterPopup" Placement="Custom" PlacementTarget="{Binding ElementName=SearchFilterButton}"
+                                       AllowsTransparency="True" StaysOpen="False">
+                                    <Grid x:Name="SearchFilterChrome">
+                                        <Border x:Name="SearchFilterSurface" Style="{StaticResource MenuSurface}" Background="{DynamicResource FilterSurfaceBrush}"
+                                                CornerRadius="10" Margin="0,8" Width="440" MinHeight="230" MaxHeight="330" Padding="6"
+                                                Focusable="True" FocusVisualStyle="{x:Null}" AutomationProperties.Name="搜索筛选">
+                                            <ScrollViewer x:Name="SearchFilterScroll" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                                          Focusable="False">
+                                                <StackPanel x:Name="SearchFilterSections"/>
+                                            </ScrollViewer>
+                                        </Border>
+                                        <Path x:Name="SearchFilterArrow" Data="M0,0 L8,8 L16,0 Z" Fill="{DynamicResource FilterSurfaceBrush}"
+                                              Width="16" Height="8" HorizontalAlignment="Left" VerticalAlignment="Bottom" IsHitTestVisible="False"
+                                              RenderTransformOrigin="0.5,0.5">
+                                            <Path.RenderTransform><ScaleTransform/></Path.RenderTransform>
+                                        </Path>
+                                    </Grid>
+                                </Popup>
+                                <Popup x:Name="SearchSuggestionsPopup" Placement="Custom" PlacementTarget="{Binding ElementName=_search}"
+                                       AllowsTransparency="True" StaysOpen="True" Focusable="False">
+                                    <Border x:Name="SearchSuggestionsSurface" Style="{StaticResource MenuSurface}" CornerRadius="6"
+                                            MinWidth="120" MaxWidth="320" Padding="5" Focusable="False">
+                                        <ListBox x:Name="SearchSuggestionList" Focusable="False" MaxHeight="240"
+                                                 Background="Transparent" BorderThickness="0" Padding="0"
+                                                 FontSize="13" Foreground="{DynamicResource PanelSuggestionText}"
+                                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                                 ScrollViewer.VerticalScrollBarVisibility="Auto"
+                                                 AutomationProperties.Name="搜索建议">
+                                            <ListBox.ItemContainerStyle>
+                                                <Style TargetType="ListBoxItem">
+                                                    <Setter Property="Focusable" Value="False"/>
+                                                    <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
+                                                    <Setter Property="Template">
+                                                        <Setter.Value>
+                                                            <ControlTemplate TargetType="ListBoxItem">
+                                                                <Border x:Name="SuggestionRow" Background="Transparent" CornerRadius="7" Padding="8,3" MinHeight="24">
+                                                                    <ContentPresenter VerticalAlignment="Center"/>
+                                                                </Border>
+                                                                <ControlTemplate.Triggers>
+                                                                    <Trigger Property="IsSelected" Value="True">
+                                                                        <Setter TargetName="SuggestionRow" Property="Background" Value="#007AFF"/>
+                                                                        <Setter Property="Foreground" Value="White"/>
+                                                                    </Trigger>
+                                                                </ControlTemplate.Triggers>
+                                                            </ControlTemplate>
+                                                        </Setter.Value>
+                                                    </Setter>
+                                                </Style>
+                                            </ListBox.ItemContainerStyle>
+                                        </ListBox>
+                                    </Border>
+                                </Popup>
+                            </Grid>
+                        </Grid>
+                    </Canvas>
+                    <ScrollViewer x:Name="GroupViewport" HorizontalScrollBarVisibility="Hidden" VerticalScrollBarVisibility="Disabled" VerticalAlignment="Center" Focusable="False">
+                        <StackPanel x:Name="GroupTabs" Orientation="Horizontal" Margin="0,6">
+                            <Button x:Name="HistoryTab" Style="{StaticResource HistoryGroupTab}" Selector.IsSelected="True" VerticalAlignment="Center" AutomationProperties.Name="剪贴板" ToolTip="剪贴板">
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBlock Style="{StaticResource HistoryTabIcon}"/>
+                                    <TextBlock x:Name="HistoryTitle" Text="剪贴板" FontSize="13" MaxWidth="200"
+                                               TextTrimming="CharacterEllipsis" Style="{StaticResource GroupTabName}"/>
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </ScrollViewer>
+                    <Button x:Name="CreateGroupButton" Style="{StaticResource ToolbarButton}" ToolTip="新建分组 · Ctrl+Shift+N" AutomationProperties.Name="新建分组" Margin="15,0,20,0">
+                        <Path Data="M 4,10 H 16 M 10,4 V 16" Stroke="{DynamicResource PanelControlForeground}"
+                              StrokeThickness="1.6" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                              Width="20" Height="20"/>
+                    </Button>
+                </StackPanel>
+                <Button x:Name="MenuButton" Width="44" Height="44" HorizontalAlignment="Right" Style="{StaticResource ToolbarButton}" ToolTip="更多操作" AutomationProperties.Name="更多操作">
+                    <Path Data="{StaticResource ToolbarEllipsis}" Fill="{DynamicResource PanelControlForeground}"
+                          Width="15.5" Height="3"/>
+                </Button>
+            </Grid>
+            <Border x:Name="CardDropArea" Grid.Row="1" Background="Transparent">
+            <local:ClipboardCardList x:Name="_cards" Margin="20,0,4,0" Padding="0" Background="Transparent" BorderThickness="0" SelectionMode="Extended" ItemTemplate="{StaticResource ClipboardCard}" FocusVisualStyle="{x:Null}"
+                     AlternationCount="2147483647"
+                     ScrollViewer.HorizontalScrollBarVisibility="Auto" ScrollViewer.VerticalScrollBarVisibility="Disabled" ScrollViewer.CanContentScroll="True"
+                     VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling" VirtualizingPanel.ScrollUnit="Pixel"
+                     VirtualizingPanel.CacheLength="2" VirtualizingPanel.CacheLengthUnit="Item" AutomationProperties.Name="剪贴板历史">
+                <ListBox.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <VirtualizingStackPanel Orientation="Horizontal"/>
+                    </ItemsPanelTemplate>
+                </ListBox.ItemsPanel>
+            </local:ClipboardCardList>
+            </Border>
+            <TextBlock x:Name="_empty" Grid.Row="1" Text="无结果" Foreground="#B9B9B9" FontSize="26" FontWeight="Medium" HorizontalAlignment="Center" VerticalAlignment="Center" IsHitTestVisible="False"/>
+            <StackPanel x:Name="SearchFailure" Grid.Row="1" HorizontalAlignment="Center" VerticalAlignment="Center"
+                        Visibility="Collapsed">
+                <TextBlock Text="本地搜索暂不可用" Foreground="#B9B9B9" FontSize="26" FontWeight="Medium"
+                           HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"/>
+                <Button x:Name="RetrySearchButton" Content="重试" AutomationProperties.Name="重试本地搜索"
+                        Width="44" Height="22" HorizontalAlignment="Center" Margin="0,10,0,0"
+                        Foreground="{DynamicResource PanelControlForeground}" Background="{DynamicResource PanelCardSurface}"
+                        BorderBrush="{DynamicResource ToolbarTint}" FocusVisualStyle="{x:Null}">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border x:Name="RetrySurface" CornerRadius="6" BorderThickness="1"
+                                    BorderBrush="{TemplateBinding BorderBrush}" Background="{TemplateBinding Background}">
+                                <Grid>
+                                    <Border x:Name="RetryHover" CornerRadius="5" Background="{DynamicResource ToolbarHover}" Visibility="Collapsed"/>
+                                    <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Grid>
+                            </Border>
+                            <ControlTemplate.Triggers>
+                                <Trigger Property="IsMouseOver" Value="True">
+                                    <Setter TargetName="RetryHover" Property="Visibility" Value="Visible"/>
+                                </Trigger>
+                                <Trigger Property="IsPressed" Value="True">
+                                    <Setter TargetName="RetryHover" Property="Background" Value="{DynamicResource ToolbarPressed}"/>
+                                </Trigger>
+                                <Trigger Property="IsKeyboardFocused" Value="True">
+                                    <Setter TargetName="RetrySurface" Property="BorderBrush" Value="{StaticResource ToolbarFocus}"/>
+                                </Trigger>
+                                <Trigger Property="IsEnabled" Value="False">
+                                    <Setter TargetName="RetrySurface" Property="Opacity" Value="0.5"/>
+                                </Trigger>
+                            </ControlTemplate.Triggers>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+            </StackPanel>
+            <Grid x:Name="DeleteConfirmation" Grid.RowSpan="2" Background="Transparent" Visibility="Collapsed"
+                  KeyboardNavigation.TabNavigation="Cycle">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="60"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+                <Border x:Name="ConfirmationScrim" Grid.Row="1" Background="{DynamicResource PanelConfirmScrim}"/>
+                <Border x:Name="ConfirmationSurface" Grid.Row="1" Margin="16,0" VerticalAlignment="Center"
+                        BorderBrush="{DynamicResource PanelConfirmOutline}" BorderThickness="1">
+                    <Border.Style>
+                        <Style TargetType="Border">
+                            <Setter Property="MaxWidth" Value="360"/>
+                            <Setter Property="Background" Value="{DynamicResource PanelConfirmSurface}"/>
+                            <Setter Property="Padding" Value="16"/>
+                            <Setter Property="CornerRadius" Value="16"/>
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding Tag, ElementName=DeleteConfirmation}" Value="History">
+                                    <Setter Property="Width" Value="260"/>
+                                    <Setter Property="MinHeight" Value="139"/>
+                                    <Setter Property="Background" Value="{DynamicResource HistoryConfirmSurface}"/>
+                                    <Setter Property="Padding" Value="15,19,15,15"/>
+                                    <Setter Property="CornerRadius" Value="14"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Border.Style>
+                    <Border.Effect>
+                        <DropShadowEffect BlurRadius="24" ShadowDepth="4" Direction="270" Opacity="0.12"/>
+                    </Border.Effect>
+                    <StackPanel>
+                        <TextBlock x:Name="DeleteConfirmationTitle" FontWeight="SemiBold" TextWrapping="Wrap">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="FontSize" Value="16"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Tag, ElementName=DeleteConfirmation}" Value="History">
+                                            <Setter Property="FontSize" Value="13"/>
+                                            <Setter Property="Margin" Value="6,0"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <TextBlock x:Name="DeleteConfirmationMessage" TextWrapping="Wrap">
+                            <TextBlock.Style>
+                                <Style TargetType="TextBlock">
+                                    <Setter Property="Margin" Value="0,12,0,12"/>
+                                    <Setter Property="Foreground" Value="{DynamicResource PanelSecondaryText}"/>
+                                    <Style.Triggers>
+                                        <DataTrigger Binding="{Binding Tag, ElementName=DeleteConfirmation}" Value="History">
+                                            <Setter Property="Margin" Value="6,8,6,15"/>
+                                            <Setter Property="Foreground" Value="{DynamicResource PanelTextForeground}"/>
+                                        </DataTrigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </TextBlock.Style>
+                        </TextBlock>
+                        <StackPanel HorizontalAlignment="Right" Orientation="Horizontal">
+                            <Button x:Name="CancelDeletionButton" Content="取消" Margin="0,0,8,0">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource ConfirmationButton}">
+                                        <Setter Property="Background" Value="{DynamicResource PanelConfirmCancel}"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Tag, ElementName=DeleteConfirmation}" Value="History">
+                                                <Setter Property="Background" Value="{DynamicResource HistoryConfirmCancel}"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                            <Button x:Name="ConfirmDeletionButton" Content="删除">
+                                <Button.Style>
+                                    <Style TargetType="Button" BasedOn="{StaticResource ConfirmationButton}">
+                                        <Setter Property="Background" Value="#E23632"/>
+                                        <Setter Property="Foreground" Value="White"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding Tag, ElementName=DeleteConfirmation}" Value="History">
+                                                <Setter Property="Background" Value="{DynamicResource HistoryConfirmDelete}"/>
+                                                <Setter Property="Foreground" Value="{DynamicResource HistoryConfirmDeleteText}"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Button.Style>
+                            </Button>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+            </Grid>
+            <TextBlock x:Name="_status" Visibility="Collapsed" Foreground="{DynamicResource PanelDetailText}" FontSize="11" TextTrimming="CharacterEllipsis" VerticalAlignment="Center" HorizontalAlignment="Left" MaxWidth="180" Margin="24,0" IsHitTestVisible="False"/>
+            <Popup x:Name="CardPreview" Placement="Custom" StaysOpen="False"
+                   AllowsTransparency="True" PopupAnimation="Fade">
+                <local:ClippedBorder x:Name="CardPreviewSurface" TextElement.Foreground="{DynamicResource PanelTextForeground}" Width="390" Height="316"
+                                     Background="{DynamicResource PreviewChrome}" BorderBrush="{DynamicResource PreviewOutline}" BorderThickness="1" CornerRadius="16"
+                                     AutomationProperties.Name="卡片预览">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="37"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+                        <Grid x:Name="CardPreviewHeader" Background="Transparent">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Button x:Name="CloseCardPreviewButton" Style="{StaticResource PreviewCloseButton}"
+                                    ToolTip="关闭预览" AutomationProperties.Name="关闭预览"/>
+                            <Grid Grid.Column="1" Margin="8,0">
+                                <TextBlock x:Name="CardPreviewTitle" VerticalAlignment="Center" HorizontalAlignment="Left"
+                                           TextTrimming="CharacterEllipsis" FontWeight="SemiBold"/>
+                            </Grid>
+                            <StackPanel Grid.Column="2" Orientation="Horizontal" Margin="0,0,7,0" VerticalAlignment="Center">
+                                <local:PreviewGroupButton x:Name="CardPreviewGroup" Style="{StaticResource PreviewHeaderButton}"
+                                                          ToolTip="分组" AutomationProperties.Name="预览分组"/>
+                                <local:PreviewShareButton x:Name="CardPreviewShare" Style="{StaticResource PreviewHeaderButton}"
+                                                          ToolTip="分享" AutomationProperties.Name="分享卡片"/>
+                                <Button x:Name="EditCardPreviewButton" Style="{StaticResource PreviewEditButton}" Content="编辑" Visibility="Hidden"
+                                        ToolTip="编辑 · Ctrl+E" AutomationProperties.Name="编辑卡片"/>
+                            </StackPanel>
+                        </Grid>
+                        <local:ClippedBorder Grid.Row="1" CornerRadius="5" Margin="4,0" Background="{DynamicResource PreviewBodyBrush}">
+                            <ContentControl x:Name="CardPreviewBody" HorizontalContentAlignment="Stretch"
+                                            VerticalContentAlignment="Stretch"/>
+                        </local:ClippedBorder>
+                        <Grid Grid.Row="2" Margin="11,0" MinHeight="37">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <TextBlock x:Name="CardPreviewFooter" VerticalAlignment="Center"
+                                       TextTrimming="CharacterEllipsis" Foreground="{DynamicResource PanelDetailText}" FontSize="12"
+                                       ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"/>
+                            <Button x:Name="CardPreviewAction" Grid.Column="1" Style="{StaticResource PreviewEditButton}"
+                                    Width="Auto" MaxWidth="220" Margin="8,11,0,11" Visibility="Collapsed"/>
+                        </Grid>
+                    </Grid>
+                </local:ClippedBorder>
+            </Popup>
+        </Grid>
+        <local:ContinuousOutline x:Name="PanelOutline" CornerRadius="{StaticResource PanelRadius}" BorderThickness="1" IsHitTestVisible="False">
+            <local:ContinuousOutline.BorderBrush>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Color="{DynamicResource PanelOutlineTop}" Offset="0"/>
+                    <GradientStop Color="{DynamicResource PanelOutlineEdge}" Offset="0.018"/>
+                    <GradientStop Color="{DynamicResource PanelOutlineEdge}" Offset="1"/>
+                </LinearGradientBrush>
+            </local:ContinuousOutline.BorderBrush>
+        </local:ContinuousOutline>
+        <Border x:Name="PanelResizeHandle" Height="10" VerticalAlignment="Top" Background="Transparent"
+                Cursor="SizeNS" AutomationProperties.Name="调整面板高度"
+                PreviewMouseLeftButtonDown="StartPanelResize" PreviewMouseMove="ResizePanel"
+                PreviewMouseLeftButtonUp="EndPanelResize"/>
+    </Grid>
+    </local:ClippedBorder>
+</Window>

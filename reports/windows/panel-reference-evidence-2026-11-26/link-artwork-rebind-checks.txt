@@ -1,0 +1,10 @@
+PASS Cold cache returns no direct result.
+PASS Direct paths share the same results, including cached misses.
+PASS Address fragments on the same saved HTML have separate cached artwork.
+PASS Warm cover and name are applied directly.
+PASS Warm cover to icon has one update each and no placeholder.
+PASS Rebinding the same address does no redundant work.
+PASS Cached no-art result clears the prior image and keeps the new name.
+PASS Returning to the cover does not read or decode the saved HTML again.
+PASS Hiding artwork retains the name.
+PASS Re-enabling artwork restores the cached bitmap.

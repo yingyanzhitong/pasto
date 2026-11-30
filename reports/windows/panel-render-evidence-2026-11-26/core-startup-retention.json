@@ -1,0 +1,78 @@
+{
+  "environment": "macOS 26.2 on Apple Silicon, .NET 10.0.14",
+  "scope": "Repository work after SQLite initialization, before Windows HWND or WPF layout",
+  "fixture": {
+    "historyRecords": 10000,
+    "expiredRecords": 256,
+    "agedOrphans": 4096,
+    "firstPageRecords": 60
+  },
+  "medians": {
+    "inline": {
+      "pruningMs": 255.05,
+      "firstPageReadyMs": 258.08,
+      "maintenanceFinishedMs": 258.1
+    },
+    "deferred": {
+      "pruningMs": 4.89,
+      "firstPageReadyMs": 8.12,
+      "maintenanceFinishedMs": 288.33
+    }
+  },
+  "samples": [
+    {
+      "mode": "inline",
+      "deleted": 256,
+      "pruningMs": 274.9083,
+      "firstPageReadyMs": 277.9479,
+      "maintenanceFinishedMs": 277.9647,
+      "expiredFilePresentAfterPrune": false,
+      "oldOrphanPresentAfterPrune": false
+    },
+    {
+      "mode": "deferred",
+      "deleted": 256,
+      "pruningMs": 5.8984,
+      "firstPageReadyMs": 9.6982,
+      "maintenanceFinishedMs": 304.6081,
+      "expiredFilePresentAfterPrune": true,
+      "oldOrphanPresentAfterPrune": true
+    },
+    {
+      "mode": "deferred",
+      "deleted": 256,
+      "pruningMs": 4.8911,
+      "firstPageReadyMs": 8.1162,
+      "maintenanceFinishedMs": 288.3269,
+      "expiredFilePresentAfterPrune": true,
+      "oldOrphanPresentAfterPrune": true
+    },
+    {
+      "mode": "inline",
+      "deleted": 256,
+      "pruningMs": 255.0461,
+      "firstPageReadyMs": 258.085,
+      "maintenanceFinishedMs": 258.103,
+      "expiredFilePresentAfterPrune": false,
+      "oldOrphanPresentAfterPrune": false
+    },
+    {
+      "mode": "inline",
+      "deleted": 256,
+      "pruningMs": 254.3579,
+      "firstPageReadyMs": 257.456,
+      "maintenanceFinishedMs": 257.4737,
+      "expiredFilePresentAfterPrune": false,
+      "oldOrphanPresentAfterPrune": false
+    },
+    {
+      "mode": "deferred",
+      "deleted": 256,
+      "pruningMs": 4.8792,
+      "firstPageReadyMs": 8.0322,
+      "maintenanceFinishedMs": 286.3271,
+      "expiredFilePresentAfterPrune": true,
+      "oldOrphanPresentAfterPrune": true
+    }
+  ]
+}

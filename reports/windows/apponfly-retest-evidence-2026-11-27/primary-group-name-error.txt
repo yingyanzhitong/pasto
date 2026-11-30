@@ -1,0 +1,10 @@
+System.TimeoutException: The operation has timed out.
+   at Program.MeasureFrameAsync(Action input, Func`1 ready, Nullable`1 timeout)
+   at Program.<>c__DisplayClass102_3.<<VerifyPrimaryGroupNamesAsync>b__16>d.MoveNext()
+--- End of stack trace from previous location ---
+   at Program.WhilePanelStorageLockedAsync(String directory, Func`1 verify)
+   at Program.VerifyPrimaryGroupNamesAsync(PanelWindow panel, ListBox list, ClipboardRepository repository, String directory)
+   at Program.VerifyPrimaryPanelAsync(String scenario, ClipboardRepository repository, String directory)
+   at Program.VerifyPrimaryPanelAsync(String scenario)
+   at Program.VerifyPrimaryPanelAsync(String scenario)
+   at Program.<>c__DisplayClass113_0.<<Main>b__0>d.MoveNext()

@@ -1,0 +1,9 @@
+PASS leaving the button cancels the current lookup
+PASS a late positive result cannot reopen a dialog or move focus
+PASS an old error cannot replace a current request
+PASS a fresh positive request opens one confirmation
+PASS empty history leaves settings available
+PASS production repository lookup waits for the held storage mutex
+PASS production lookup canceled while mutex was still held (35.57 ms after cancel)
+PASS storage remains readable after canceled lookup
+Native General settings, light: 1296 1288

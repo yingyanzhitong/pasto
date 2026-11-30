@@ -1,0 +1,7 @@
+PASS Missing application and icon selects the generic mark.
+PASS A legacy blank application selects the generic mark.
+PASS Identified app with no bitmap does not show the generic mark.
+PASS The identified bitmap path takes precedence.
+PASS An imported icon is preserved even if the name is missing.
+PASS The tooltip and placeholder use the same missing-application predicate.
+PASS XAML compact unknown-source brush is frozen, uses a 20-point slot with an 8-point inset, and the grouped trigger hides the slot.

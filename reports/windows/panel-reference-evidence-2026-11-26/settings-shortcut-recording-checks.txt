@@ -1,0 +1,8 @@
+PASS Escape restores the existing key exactly once.
+PASS Repeated Escape keeps Settings open.
+PASS A separate Escape press closes Settings.
+PASS Local keydown applies one new value and refreshes once.
+PASS Backspace clears the recorded shortcut and refreshes once.
+PASS Registered hotkey path applies and refreshes once.
+PASS Duplicate binding keeps the old key and renders the error.
+PASS Registration failure resets the recorder and retains the existing key.

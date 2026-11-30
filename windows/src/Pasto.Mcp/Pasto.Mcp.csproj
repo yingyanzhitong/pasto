@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RuntimeIdentifiers>win-x64</RuntimeIdentifiers>
+    <RuntimeIdentifier Condition="'$(PastoWindowsPublish)' == 'true'">win-x64</RuntimeIdentifier>
+    <AssemblyName>pasto-mcp</AssemblyName>
+    <Version>0.1.1</Version>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Pasto.Core/Pasto.Core.csproj" />
+  </ItemGroup>
+</Project>

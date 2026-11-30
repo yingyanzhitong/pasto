@@ -1,0 +1,10 @@
+Opening waits for one render and already routes focus to cards
+Closing before the first rendered frame does not create a 200 ms hidden clock
+Two opens before the first frame share the pending reveal
+Normal rendering attaches a single 150 ms reveal
+Reveal completion clears the clock
+A visible close still uses a 200 ms slide and enables mouse pass-through
+Reversing a visible close starts at its current position
+An obsolete close callback cannot hide the reopened panel
+Opening an already settled panel schedules no stationary animation
+A close from the hidden position completes without a clock

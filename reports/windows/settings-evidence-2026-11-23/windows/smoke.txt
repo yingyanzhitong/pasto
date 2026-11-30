@@ -1,0 +1,58 @@
+PASS x64 SendInput ABI
+PASS 发送 Shift+Alt+V 合成输入
+PASS Shift+Alt+V 实际触发全局快捷键
+PASS 系统剪贴板通知与 STA 采集
+PASS 文本格式写回
+PASS 应用写回抑制采集
+PASS 暂停采集
+PASS 标准图片采集与缩略图
+PASS 图片恢复
+PASS 文件路径采集
+PASS 文件路径恢复
+PASS 应用程序可读取真实可执行文件图标
+PASS 面板内容与遮罩按 26 点圆角裁剪
+PASS 剪贴板标签尺寸与选中底色对齐
+PASS 工具栏按钮按 macOS 尺寸及间距排列
+PASS 横向虚拟面板
+PASS 只创建可视区域附近的卡片
+PASS 默认选中最新图片
+PASS 真实图标与来源标记渲染成功
+PASS 卡片内容圆角和图片尺寸底牌对齐
+PASS 来源图标完整落在卡头内
+PASS 未知来源不占用图标位置
+PASS 滚动显示后续历史卡片
+PASS 右方向键移到下一张卡片
+PASS 左方向键移回图片卡片
+PASS Enter 粘贴当前选中的卡片
+PASS 默认工具栏显示剪贴板标签
+PASS 搜索按钮打开并聚焦输入框
+PASS 搜索条本体居中且焦点环在外侧
+PASS 搜索聚焦时卡片选中框转灰
+PASS 类型筛选生效并显示选中类型
+PASS 清除筛选并保留搜索焦点
+PASS 搜索未应用时 Enter 不粘贴旧卡片
+PASS 输入搜索更新实际卡片
+PASS 有查询时 Esc 清空并返回卡片
+PASS 点击加号进入行内命名
+PASS 改名焦点环包住整个分组胶囊
+PASS 分组菜单提供八种颜色，勾选当前色
+PASS 菜单和子菜单共享圆角灰底
+PASS 从菜单改色后刷新分组标签和卡片
+PASS 删除确认框宽 360 点且遮罩从卡片区起始
+PASS Esc 取消删除分组
+PASS 删除分组返回历史且保留卡片
+PASS 空搜索时 Esc 直接关闭面板
+PASS 主面板菜单打开设置窗口
+PASS 首次启动通用页保留既有 Windows 行为
+PASS 粘贴目标和纯文本设置写入本地
+PASS 缩短保留期限先确认，焦点默认在取消
+PASS 取消后恢复当前保留期限
+PASS 确认后保留期限写入本地
+PASS 取消删除历史未触发删除
+PASS 确认后清空历史
+PASS 切换设置页 隐私
+PASS 切换设置页 键盘快捷键
+PASS 切换设置页 MCP 与 AI 工具
+PASS Ctrl+, 实际触发面板的设置命令
+PASS 默认忽略 Windows 标记为私密的剪贴板内容
+Windows smoke checks passed: 57
