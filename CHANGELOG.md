@@ -4,6 +4,7 @@
 
 - Windows Core 回归退出前释放测试连接池，避免清理临时 SQLite 数据库时被文件句柄阻挡。
 - Windows CI 为 Python 启用 UTF-8，并独立运行 Core 回归和安装验收。
+- Windows CI 可直接下载并校验已发布的安装包，再执行安装与卸载烟测。
 
 ## Windows 0.1.1 预览版（2026-11-30）
 

@@ -6,6 +6,11 @@ on:
   pull_request:
     paths: ['windows/**', '.github/workflows/windows.yml']
   workflow_dispatch:
+    inputs:
+      preview_tag:
+        description: '从 GitHub 下载并验收已发布的 Windows 预览版'
+        type: string
+        required: false
 
 permissions:
   contents: read
@@ -15,6 +20,7 @@ env:
 
 jobs:
   core:
+    if: inputs.preview_tag == ''
     runs-on: windows-2022
     timeout-minutes: 20
     defaults:
@@ -49,22 +55,40 @@ jobs:
         with:
           python-version: '3.13'
       - name: 安装 NSIS
+        if: inputs.preview_tag == ''
         run: |
           choco install nsis -y --no-progress
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: 生成自包含安装程序
+        if: inputs.preview_tag == ''
         run: ./scripts/publish.ps1 -SkipTests
       - name: 校验产物与依赖架构
+        if: inputs.preview_tag == ''
         run: python scripts/verify-publish.py dist/win-x64
       - name: 离线翻译运行时烟测
+        if: inputs.preview_tag == ''
         run: python scripts/test-translation.py dist/win-x64/translation
       - name: MCP 标准输入输出烟测
+        if: inputs.preview_tag == ''
         run: python scripts/test-mcp.py dist/win-x64/pasto-mcp.exe
+      - name: 下载并校验已发布的安装程序
+        if: inputs.preview_tag != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PREVIEW_TAG: ${{ inputs.preview_tag }}
+        run: |
+          if ($env:PREVIEW_TAG -notmatch '^windows-v(\d+\.\d+\.\d+)$') { throw 'Windows 预览版标签格式不正确。' }
+          $name = "Pasto-Windows-$($Matches[1])-x64-Setup.exe"
+          gh release download $env:PREVIEW_TAG --repo $env:GITHUB_REPOSITORY --dir dist --pattern $name --pattern "$name.sha256"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $expected = ((Get-Content "dist/$name.sha256" -Raw).Trim() -split '\s+')[0]
+          if ((Get-FileHash "dist/$name" -Algorithm SHA256).Hash -ne $expected) { throw '安装程序 SHA-256 校验失败。' }
       - name: 安装与卸载烟测
         run: |
           $installer = (Get-ChildItem dist/*-Setup.exe | Select-Object -First 1).FullName
           ./scripts/test-installer.ps1 -Installer $installer
       - name: Windows 系统与界面烟测
+        if: inputs.preview_tag == ''
         env:
           PASTO_SCREENSHOT_DIR: ${{ github.workspace }}/windows/dist/ui
           PASTO_REQUIRE_OCR: '1'
