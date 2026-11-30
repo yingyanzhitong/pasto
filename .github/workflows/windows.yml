@@ -10,7 +10,29 @@ on:
 permissions:
   contents: read
 
+env:
+  PYTHONUTF8: '1'
+
 jobs:
+  core:
+    runs-on: windows-2022
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: windows
+        shell: pwsh
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+      - name: Core 隔离回归
+        run: |
+          dotnet restore tests/Pasto.Core.Tests/Pasto.Core.Tests.csproj --locked-mode
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          dotnet run --project tests/Pasto.Core.Tests -c Release --no-restore
+          exit $LASTEXITCODE
+
   windows:
     runs-on: windows-2022
     timeout-minutes: 20
@@ -26,23 +48,6 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.13'
-      - name: Core 隔离回归
-        run: |
-          dotnet restore tests/Pasto.Core.Tests/Pasto.Core.Tests.csproj --locked-mode
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          dotnet run --project tests/Pasto.Core.Tests -c Release --no-restore
-          exit $LASTEXITCODE
-      - name: Windows 系统与界面烟测
-        env:
-          PASTO_SCREENSHOT_DIR: ${{ github.workspace }}/windows/dist/ui
-          PASTO_REQUIRE_OCR: '1'
-        run: |
-          dotnet restore tests/Pasto.Windows.Tests/Pasto.Windows.Tests.csproj --locked-mode
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          python scripts/prepare_ocr.py tests/Pasto.Windows.Tests/bin/Release/net10.0-windows10.0.19041.0/win-x64
-          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          dotnet run --project tests/Pasto.Windows.Tests -c Release --no-restore
-          exit $LASTEXITCODE
       - name: 安装 NSIS
         run: |
           choco install nsis -y --no-progress
@@ -59,6 +64,18 @@ jobs:
         run: |
           $installer = (Get-ChildItem dist/*-Setup.exe | Select-Object -First 1).FullName
           ./scripts/test-installer.ps1 -Installer $installer
+      - name: Windows 系统与界面烟测
+        env:
+          PASTO_SCREENSHOT_DIR: ${{ github.workspace }}/windows/dist/ui
+          PASTO_REQUIRE_OCR: '1'
+        run: |
+          dotnet restore tests/Pasto.Windows.Tests/Pasto.Windows.Tests.csproj --locked-mode
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $testOutput = 'tests/Pasto.Windows.Tests/bin/Release/net10.0-windows10.0.19041.0/win-x64'
+          New-Item -Path $testOutput -ItemType Directory -Force | Out-Null
+          Copy-Item -Path dist/win-x64/ocr -Destination $testOutput -Recurse
+          dotnet run --project tests/Pasto.Windows.Tests -c Release --no-restore
+          exit $LASTEXITCODE
       - uses: actions/upload-artifact@v4
         with:
           name: Pasto-windows-x64-installer
